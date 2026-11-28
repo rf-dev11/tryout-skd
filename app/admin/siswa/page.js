@@ -2,11 +2,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { paketLabel } from '@/lib/config';
+import { useCached } from '@/lib/cache';
+import { watchOnlineStudents } from '@/lib/presence';
 import { toast, confirmBox, promptBox } from '@/lib/dialog';
 import { Sk } from '@/components/Skeleton';
 
 const blank = { full_name: '', email: '', password: '', class_ids: [] };
 const tgl = (s) => (s ? new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const tglJam = (s) => (s ? new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
 function statusBadge(s) {
   const count = s.enrollments?.length || 0;
@@ -35,22 +38,52 @@ function statusBadge(s) {
   };
 }
 
+function onlineDetail(presence, activeAttempt) {
+  if (!presence) return null;
+  if (presence.page === 'tryout') return presence.title ? `Sedang tryout: ${presence.title}` : 'Sedang tryout';
+  if (presence.page === 'latihan') return presence.title ? `Sedang latihan: ${presence.title}` : 'Sedang latihan';
+  if (activeAttempt?.mode === 'tryout') return 'Sedang login';
+  return 'Sedang login';
+}
+
 export default function AdminSiswa() {
-  const [students, setStudents] = useState(null);
-  const [classes, setClasses] = useState([]);
+  const {
+    data: studentsData,
+    reload: reloadStudents,
+    mutate: mutateStudents,
+  } = useCached('admin:siswa', () => api('/api/admin/siswa'), {
+    ttl: 45000,
+    onError: (e) => toast(e.message, 'error'),
+  });
+  const {
+    data: classesData,
+    reload: reloadClasses,
+  } = useCached('admin:crud:classes', () => api('/api/admin/crud/classes'), { ttl: 60000 });
+
+  const students = studentsData ?? null;
+  const classes = classesData || [];
+
+  const [online, setOnline] = useState({});
   const [tab, setTab] = useState('siswa');
+  const [onlyOnline, setOnlyOnline] = useState(false);
   const [query, setQuery] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [pending, setPending] = useState({});
 
+  useEffect(() => watchOnlineStudents(setOnline), []);
+
   const load = async () => {
-    const [s, c] = await Promise.all([api('/api/admin/siswa'), api('/api/admin/crud/classes')]);
-    setStudents(s);
-    setClasses(c);
+    setReloading(true);
+    try {
+      await Promise.all([reloadStudents({ silent: true }), reloadClasses({ silent: true })]);
+    } finally {
+      setReloading(false);
+    }
   };
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
+
   const act = async (fn) => {
     try { await fn(); await load(); } catch (e) { toast(e.message, 'error'); }
   };
@@ -89,7 +122,7 @@ export default function AdminSiswa() {
     setPending((p) => ({ ...p, [key]: true }));
     try {
       const r = await api('/api/admin/siswa', { method: 'PATCH', body: { user_id: s.id, class_id: c.id, on } });
-      setStudents((list) => list.map((x) => (x.id === s.id ? { ...x, enrollments: r.class_ids.map((class_id) => ({ class_id })) } : x)));
+      mutateStudents((list) => (list || []).map((x) => (x.id === s.id ? { ...x, enrollments: r.class_ids.map((class_id) => ({ class_id })) } : x)));
       toast(on ? `Akses "${c.title}" diberikan.` : `Akses "${c.title}" dicabut.`, 'success');
     } catch (e) {
       toast(e.message, 'error');
@@ -102,14 +135,18 @@ export default function AdminSiswa() {
   const siswaList = all.filter((s) => (s.enrollments?.length || 0) > 0);
   const pendaftarList = all.filter((s) => (s.enrollments?.length || 0) === 0);
   const pendingBuyerCount = pendaftarList.filter((s) => (s.orders || []).some((o) => o.status === 'pending')).length;
+  const onlineCount = all.filter((s) => !!online[s.id]).length;
 
   const baseList = tab === 'siswa' ? siswaList : tab === 'pendaftar' ? pendaftarList : all;
+  const filteredOnline = onlyOnline ? baseList.filter((s) => !!online[s.id]) : baseList;
   const q = query.trim().toLowerCase();
   const shown = q
-    ? baseList.filter((s) => `${s.full_name || ''} ${s.email || ''} ${s.instansi?.name || ''}`.toLowerCase().includes(q))
-    : baseList;
+    ? filteredOnline.filter((s) => `${s.full_name || ''} ${s.email || ''} ${s.instansi?.name || ''}`.toLowerCase().includes(q))
+    : filteredOnline;
 
   const emptyMessage = () => {
+    if (onlyOnline && onlineCount === 0) return 'Belum ada siswa yang sedang aktif membuka aplikasi saat ini.';
+    if (onlyOnline) return 'Tidak ada siswa yang sedang login pada kategori ini.';
     if (q) return `Tidak ada akun yang cocok dengan pencarian "${query.trim()}".`;
     if (tab === 'siswa') return 'Belum ada siswa dengan paket aktif. Cek tab Pendaftar jika ada akun baru yang ingin diberi akses.';
     if (tab === 'pendaftar') return 'Semua akun yang terdaftar sudah memiliki paket aktif.';
@@ -121,7 +158,7 @@ export default function AdminSiswa() {
       <section className="card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Siswa & Akun terdaftar</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">Siswa &amp; Akun terdaftar</h1>
             <p className="mt-1 text-sm text-muted">
               <strong className="font-semibold text-ink">Siswa</strong> sudah memiliki paket aktif;{' '}
               <strong className="font-semibold text-ink">Pendaftar</strong> baru membuat akun dan belum membeli paket.
@@ -131,8 +168,8 @@ export default function AdminSiswa() {
             <button type="button" className={showCreate ? 'btn-ink' : 'btn'} onClick={() => setShowCreate((v) => !v)}>
               {showCreate ? 'Tutup form manual' : '+ Buat akun manual'}
             </button>
-            <button type="button" className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>
-              Muat ulang
+            <button type="button" className="btn-o" disabled={reloading} onClick={() => load().catch((e) => toast(e.message, 'error'))}>
+              {reloading ? 'Memuat…' : 'Muat ulang'}
             </button>
           </div>
         </div>
@@ -171,7 +208,15 @@ export default function AdminSiswa() {
             }`}
           >
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">Semua akun terdaftar</p>
-            <p className="tnum mt-1 font-display text-2xl font-extrabold text-ink">{all.length}</p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="tnum font-display text-2xl font-extrabold text-ink">{all.length}</span>
+              {onlineCount > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest">
+                  <span className="h-2 w-2 rounded-full bg-forestEdge" aria-hidden="true" />
+                  {onlineCount} sedang login
+                </span>
+              )}
+            </div>
           </button>
         </div>
       </section>
@@ -219,13 +264,26 @@ export default function AdminSiswa() {
             )}
           </div>
 
-          <input
-            type="search"
-            className="input sm:max-w-xs"
-            placeholder="Cari nama, email, atau instansi…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOnlyOnline((v) => !v)}
+              aria-pressed={onlyOnline}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                onlyOnline ? 'border-forestEdge bg-forestSoft text-forest' : 'border-edge bg-white text-ink hover:bg-subtle'
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${onlineCount > 0 ? 'bg-forestEdge' : 'bg-edge'}`} aria-hidden="true" />
+              Sedang login ({onlineCount})
+            </button>
+            <input
+              type="search"
+              className="input sm:w-64"
+              placeholder="Cari nama, email, atau instansi…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         </div>
 
         {students === null && <Sk className="mt-4 h-24" />}
@@ -236,12 +294,24 @@ export default function AdminSiswa() {
             {shown.map((s) => {
               const has = (s.enrollments || []).map((e) => e.class_id);
               const badge = statusBadge(s);
+              const liveText = onlineDetail(online[s.id], s.active_attempt);
               return (
                 <div key={s.id} className="py-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-ink">{s.full_name}</p>
+                        {liveText && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-forestEdge bg-forestSoft px-2.5 py-0.5 text-xs font-semibold text-forest">
+                            <span className="h-2 w-2 rounded-full bg-forestEdge" aria-hidden="true" />
+                            {liveText}
+                          </span>
+                        )}
+                        {!liveText && s.active_attempt?.mode === 'tryout' && (
+                          <span className="inline-flex items-center rounded-full border border-amberEdge bg-amberSoft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                            Sesi tryout berjalan
+                          </span>
+                        )}
                         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>
                           {badge.label}
                         </span>
@@ -250,6 +320,7 @@ export default function AdminSiswa() {
                         {s.email}
                         {s.instansi ? ` · Tujuan ${s.instansi.name}` : ' · Instansi belum dipilih'}
                         {s.created_at ? ` · Daftar ${tgl(s.created_at)}` : ''}
+                        {s.last_sign_in_at ? ` · Login ${tglJam(s.last_sign_in_at)}` : ' · Belum pernah login'}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">

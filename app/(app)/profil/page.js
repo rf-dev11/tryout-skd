@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { useMe, loadMe } from '@/lib/useMe';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast, confirmBox } from '@/lib/dialog';
 import { Sk } from '@/components/Skeleton';
 import InstansiPicker from '@/components/InstansiPicker';
@@ -16,23 +17,25 @@ const pesanPw = (m = '') => {
   return 'Password belum bisa diganti. Coba lagi beberapa saat.';
 };
 
+const formFrom = (r) => (r ? { full_name: r.profile.full_name, instansi_id: r.profile.instansi_id || '', jabatan_tujuan: r.profile.jabatan_tujuan || '' } : null);
+
 export default function Profil() {
   const me = useMe();
-  const [instansi, setInstansi] = useState([]);
-  const [f, setF] = useState(null);
+  const { data: profilData, mutate: mutateProfil } = useCached(
+    'student:profil',
+    () => api('/api/profil'),
+    { ttl: 120000, onError: (e) => toast(e.message, 'error') }
+  );
+  const instansi = profilData?.instansi || [];
+  const [f, setF] = useState(() => formFrom(profilData));
   const [busy, setBusy] = useState(false);
   const [pw, setPw] = useState(BLANK_PW);
   const [show, setShow] = useState(false);
   const [busyPw, setBusyPw] = useState(false);
 
   useEffect(() => {
-    api('/api/profil')
-      .then((r) => {
-        setInstansi(r.instansi);
-        setF({ full_name: r.profile.full_name, instansi_id: r.profile.instansi_id || '', jabatan_tujuan: r.profile.jabatan_tujuan || '' });
-      })
-      .catch((e) => toast(e.message, 'error'));
-  }, []);
+    if (profilData && !f) setF(formFrom(profilData));
+  }, [profilData, f]);
 
   if (!me) return null;
   if (!f) {
@@ -50,6 +53,8 @@ export default function Profil() {
     setBusy(true);
     try {
       await api('/api/profil', { method: 'PATCH', body: f });
+      mutateProfil((cur) => (cur ? { ...cur, profile: { ...cur.profile, ...f, instansi_id: f.instansi_id || null } } : cur));
+      invalidateCache('ranking:');
       loadMe({ force: true }).catch(() => {});
       toast('Profil berhasil disimpan.', 'success');
     } catch (err) {

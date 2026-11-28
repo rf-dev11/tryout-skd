@@ -5,6 +5,7 @@ import { WA_ADMIN, SKD, rupiah, paketLabel, PAKET } from '@/lib/config';
 import { supabase } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { loadMe } from '@/lib/useMe';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast } from '@/lib/dialog';
 import Price from './Price';
 import PaketBanner from './PaketBanner';
@@ -23,8 +24,12 @@ function isi(p) {
 
 export default function PaketSection({ owned = [], buyer = null, orders = [], initialPickId = '', onOrderSubmitted = null }) {
   const router = useRouter();
-  const [list, setList] = useState(null);
-  const [gagal, setGagal] = useState(false);
+  const { data: listData, error: gagal, reload } = useCached(
+    'public:paket',
+    () => fetch('/api/paket', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error('Gagal memuat paket')))),
+    { ttl: 60000 }
+  );
+  const list = listData ?? null;
   const [pick, setPick] = useState(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -35,24 +40,7 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
   const shown = list ? list.filter((p) => !owned.includes(p.id)) : null;
   const pendingSet = new Set((orders || []).filter((o) => o.status === 'pending').map((o) => o.class_id));
 
-  const load = () => {
-    setGagal(false);
-    fetch('/api/paket', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setList)
-      .catch(() => { setGagal(true); setList([]); });
-  };
-  useEffect(() => {
-    load();
-    const onFocus = () => load();
-    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
+  const load = () => reload().catch(() => {});
 
   useEffect(() => {
     if (buyer && initialPickId && shown && !pickedInit) {
@@ -103,6 +91,7 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
       setPick(null);
       setFile(null);
       setNote('');
+      invalidateCache('admin:orders');
       await loadMe({ force: true }).catch(() => {});
       onOrderSubmitted?.();
     } catch (err) {
@@ -119,7 +108,7 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
 
   return (
     <div>
-      {list === null && (
+      {list === null && !gagal && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
           {[0, 1, 2].map((i) => <Sk key={i} className="h-96 !rounded-2xl" />)}
         </div>

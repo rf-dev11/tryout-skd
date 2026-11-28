@@ -1,19 +1,24 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/lib/api';
+import { useCached } from '@/lib/cache';
 import { toast, confirmBox } from '@/lib/dialog';
+import { Sk } from '@/components/Skeleton';
 
 const crud = (method, body, qs = '') => api(`/api/admin/crud/announcements${qs}`, { method, body });
 const tgl = (s) => new Date(s).toLocaleDateString('id-ID', { dateStyle: 'medium' });
 
 export default function AdminPengumuman() {
-  const [list, setList] = useState([]);
+  const { data, reload } = useCached(
+    'admin:crud:announcements',
+    async () => (await crud('GET')).reverse(),
+    { ttl: 60000, onError: (e) => toast(e.message, 'error') }
+  );
+  const list = data ?? null;
   const [f, setF] = useState({ title: '', body: '' });
 
-  const load = async () => setList((await crud('GET')).reverse());
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
   const act = async (fn) => {
-    try { await fn(); await load(); } catch (e) { toast(e.message, 'error'); }
+    try { await fn(); await reload({ silent: true }); } catch (e) { toast(e.message, 'error'); }
   };
 
   return (
@@ -33,9 +38,10 @@ export default function AdminPengumuman() {
       </section>
 
       <section className="card">
-        <h2 className="font-display text-xl font-bold text-ink">Daftar pengumuman ({list.length})</h2>
+        <h2 className="font-display text-xl font-bold text-ink">Daftar pengumuman ({list?.length ?? 0})</h2>
+        {list === null && <Sk className="mt-3 h-16" />}
         <div className="mt-2 divide-y divide-rule border-t border-rule">
-          {list.map((a) => (
+          {list?.map((a) => (
             <div key={a.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-ink">{a.title}</p>
@@ -54,7 +60,7 @@ export default function AdminPengumuman() {
               </div>
             </div>
           ))}
-          {list.length === 0 && <p className="py-3 text-sm text-muted">Belum ada pengumuman.</p>}
+          {list?.length === 0 && <p className="py-3 text-sm text-muted">Belum ada pengumuman.</p>}
         </div>
       </section>
     </div>

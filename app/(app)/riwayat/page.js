@@ -1,25 +1,20 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { SKD } from '@/lib/config';
+import { useCached } from '@/lib/cache';
 import { Sk, LoadError } from '@/components/Skeleton';
 
 const tgl = (s) => new Date(s).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 const FILTER = [['semua', 'Semua'], ['tryout', 'Tryout'], ['latihan', 'Latihan']];
 
 export default function Riwayat() {
-  const [list, setList] = useState(null);
-  const [error, setError] = useState('');
+  const { data, error, reload } = useCached('student:riwayat', () => api('/api/riwayat'), { ttl: 60000 });
+  const list = data ?? null;
   const [f, setF] = useState('semua');
 
-  const load = () => {
-    setError('');
-    api('/api/riwayat').then(setList).catch((e) => setError(e.message));
-  };
-  useEffect(load, []);
-
-  if (error) return <LoadError message={error} onRetry={load} />;
+  if (error) return <LoadError message={error} onRetry={() => reload()} />;
   if (!list) {
     return (
       <div className="space-y-4" aria-busy="true">

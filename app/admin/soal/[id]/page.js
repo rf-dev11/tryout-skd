@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { SKD, TOPIK } from '@/lib/config';
+import { useCached, invalidateCache } from '@/lib/cache';
 import ImageInput from '@/components/ImageInput';
 import ImportExcel from '@/components/ImportExcel';
 import { toast, confirmBox } from '@/lib/dialog';
@@ -16,20 +17,26 @@ const blank = (category = 'TWK') => ({
 
 export default function Soal() {
   const { id } = useParams();
-  const [qs, setQs] = useState([]);
-  const [tryout, setTryout] = useState(null);
-  const [paket, setPaket] = useState(null);
+  const { data: bundle, reload } = useCached(
+    `admin:soal:${id}`,
+    async () => {
+      const [qs, ts, cs] = await Promise.all([api(`/api/admin/soal?tryout_id=${id}`), api('/api/admin/crud/tryouts'), api('/api/admin/crud/classes')]);
+      const tryout = ts.find((x) => x.id === id) || null;
+      const paket = cs.find((c) => c.id === tryout?.class_id) || null;
+      return { qs, tryout, paket };
+    },
+    { ttl: 60000, onError: (e) => toast(e.message, 'error') }
+  );
+  const qs = bundle?.qs || [];
+  const tryout = bundle?.tryout || null;
+  const paket = bundle?.paket || null;
   const [f, setF] = useState(blank());
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
-    const [q, ts, cs] = await Promise.all([api(`/api/admin/soal?tryout_id=${id}`), api('/api/admin/crud/tryouts'), api('/api/admin/crud/classes')]);
-    const t = ts.find((x) => x.id === id);
-    setQs(q);
-    setTryout(t);
-    setPaket(cs.find((c) => c.id === t?.class_id) || null);
+    invalidateCache('public:paket');
+    await reload({ silent: true });
   };
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
 
   // Paket topik hanya boleh berisi satu subtes.
   const only = paket?.package_type === 'topik' ? paket.topic_subtes : null;

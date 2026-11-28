@@ -1,24 +1,33 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/lib/api';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast, confirmBox } from '@/lib/dialog';
+import { Sk } from '@/components/Skeleton';
 
 const crud = (method, body, qs = '') => api(`/api/admin/crud/instansi${qs}`, { method, body });
 
 export default function AdminInstansi() {
-  const [list, setList] = useState([]);
+  const { data, reload } = useCached(
+    'admin:crud:instansi',
+    () => crud('GET'),
+    { ttl: 120000, onError: (e) => toast(e.message, 'error') }
+  );
+  const list = data ?? null;
   const [text, setText] = useState('');
 
-  const load = async () => setList(await crud('GET'));
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
   const act = async (fn) => {
-    try { await fn(); await load(); } catch (e) { toast(e.message, 'error'); }
+    try {
+      await fn();
+      invalidateCache('student:profil');
+      await reload({ silent: true });
+    } catch (e) { toast(e.message, 'error'); }
   };
 
   const tambah = () =>
     act(async () => {
       const names = [...new Set(text.split('\n').map((x) => x.trim()).filter(Boolean))];
-      const ada = new Set(list.map((i) => i.name.toLowerCase()));
+      const ada = new Set((list || []).map((i) => i.name.toLowerCase()));
       const baru = names.filter((n) => !ada.has(n.toLowerCase()));
       if (baru.length) await crud('POST', baru.map((name) => ({ name })));
       setText('');
@@ -34,10 +43,11 @@ export default function AdminInstansi() {
       </section>
 
       <section className="card">
-        <h2 className="font-display text-xl font-bold text-ink">Daftar instansi ({list.length})</h2>
-        {list.length === 0 && <p className="mt-2 text-sm text-muted">Belum ada instansi.</p>}
+        <h2 className="font-display text-xl font-bold text-ink">Daftar instansi ({list?.length ?? 0})</h2>
+        {list === null && <Sk className="mt-3 h-16" />}
+        {list?.length === 0 && <p className="mt-2 text-sm text-muted">Belum ada instansi.</p>}
         <div className="mt-2 divide-y divide-rule border-t border-rule">
-          {list.map((i) => (
+          {list?.map((i) => (
             <div key={i.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="text-ink">{i.name}</span>
               <button

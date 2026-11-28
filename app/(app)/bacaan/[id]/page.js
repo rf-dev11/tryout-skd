@@ -1,24 +1,17 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { useCached } from '@/lib/cache';
 import { Sk, LoadError } from '@/components/Skeleton';
 
 export default function Bacaan() {
   const { id } = useParams();
-  const [d, setD] = useState(null);
-  const [error, setError] = useState('');
-
-  const load = () => {
-    setError('');
-    setD(null);
-    api(`/api/bacaan/${id}`).then(setD).catch((e) => setError(e.message));
-  };
-  useEffect(load, [id]);
+  const { data: d, error, reload } = useCached(`bacaan:${id}`, () => api(`/api/bacaan/${id}`), { ttl: 300000 });
   useEffect(() => { window.scrollTo({ top: 0 }); }, [id]);
 
-  if (error) return <LoadError message={error} onRetry={load} />;
+  if (error) return <LoadError message={error} onRetry={() => reload()} />;
   if (!d) return <div className="space-y-4" aria-busy="true"><Sk className="h-9 w-2/3" /><Sk className="h-64 !rounded-2xl" /></div>;
 
   const { material: m, paket, siblings } = d;

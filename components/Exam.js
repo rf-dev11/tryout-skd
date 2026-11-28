@@ -5,6 +5,8 @@ import { api } from '@/lib/api';
 import { useMe, loadMe } from '@/lib/useMe';
 import { SKD, totalSoal } from '@/lib/config';
 import { toast, confirmBox } from '@/lib/dialog';
+import { invalidateCache } from '@/lib/cache';
+import { updateStudentPresence } from '@/lib/presence';
 
 const fmt = (s) => {
   const h = Math.floor(s / 3600);
@@ -57,6 +59,8 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       setFb(r.feedback || {});
       try { setRagu(JSON.parse(localStorage.getItem(`ragu:${r.attempt_id}`) || '{}')); } catch {}
       setD(r);
+      updateStudentPresence({ page: latihan ? 'latihan' : 'tryout', title: r.tryout?.title || '' });
+      loadMe({ force: true }).catch(() => {});
     } catch (e) {
       toast(e.message, 'error');
     }
@@ -68,6 +72,9 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
     setBusy(true);
     try {
       await api(`/api/attempt/${d.attempt_id}/finish`, { method: 'POST' });
+      invalidateCache('student:riwayat');
+      invalidateCache('ranking:');
+      invalidateCache('hasil:');
       loadMe({ force: true }).catch(() => {});
       router.replace(`/hasil/${d.attempt_id}`);
     } catch (e) {

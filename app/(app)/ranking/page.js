@@ -2,31 +2,33 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useMe } from '@/lib/useMe';
+import { useCached } from '@/lib/cache';
 import { SKD } from '@/lib/config';
 import { toast } from '@/lib/dialog';
 import InstansiPicker from '@/components/InstansiPicker';
 
 export default function Ranking() {
   const me = useMe();
-  const [instansi, setInstansi] = useState([]);
-  const [tid, setTid] = useState('');
-  const [inst, setInst] = useState('');
-  const [d, setD] = useState(null);
-  const [loading, setLoading] = useState(false);
-
   const tryouts = me ? me.classes.flatMap((c) => c.tryouts).filter((t) => t.kind !== 'latihan') : [];
+  const [tid, setTid] = useState(() => tryouts[0]?.id || '');
+  const [inst, setInst] = useState('');
+  const [lastD, setLastD] = useState(null);
 
-  useEffect(() => { api('/api/profil').then((r) => setInstansi(r.instansi)).catch(() => {}); }, []);
+  const { data: profilData } = useCached('student:profil', () => api('/api/profil'), { ttl: 120000 });
+  const instansi = profilData?.instansi || [];
+
   useEffect(() => { setTid((cur) => cur || tryouts[0]?.id || ''); }, [me]);
 
+  const rankKey = tid ? `ranking:${tid}:${inst}` : '';
+  const { data: rankData, loading } = useCached(
+    rankKey,
+    () => api(`/api/ranking?tryout_id=${tid}&instansi_id=${inst}`),
+    { ttl: 60000, enabled: Boolean(rankKey), onError: (e) => toast(e.message, 'error') }
+  );
   useEffect(() => {
-    if (!tid) return;
-    setLoading(true);
-    api(`/api/ranking?tryout_id=${tid}&instansi_id=${inst}`)
-      .then(setD)
-      .catch((e) => toast(e.message, 'error'))
-      .finally(() => setLoading(false));
-  }, [tid, inst]);
+    if (rankData) setLastD(rankData);
+  }, [rankData]);
+  const d = rankData ?? lastD;
 
   if (!me) return null;
   const nama = instansi.find((i) => i.id === inst)?.name;

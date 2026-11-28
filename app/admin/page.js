@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { SKD, paketLabel } from '@/lib/config';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast, confirmBox } from '@/lib/dialog';
 import PaketForm from '@/components/PaketForm';
 import Price from '@/components/Price';
@@ -14,32 +15,35 @@ const ITEM = { tryout: ['tryout'], campuran: ['tryout', 'latihan'], topik: ['lat
 const NAMA_ITEM = { tryout: 'Tryout berwaktu', latihan: 'Latihan tanpa waktu' };
 
 export default function AdminPaket() {
-  const [classes, setClasses] = useState(null);
-  const [tryouts, setTryouts] = useState([]);
-  const [bacaan, setBacaan] = useState([]);
+  const { data: bundle, reload } = useCached(
+    'admin:paket',
+    async () => {
+      const [classes, tryouts, bacaan] = await Promise.all([
+        crud('classes', 'GET'),
+        crud('tryouts', 'GET'),
+        crud('materials', 'GET', undefined, '?cols=id,class_id'),
+      ]);
+      return { classes, tryouts, bacaan };
+    },
+    { ttl: 60000, onError: (e) => toast(e.message, 'error') }
+  );
+  const classes = bundle?.classes ?? null;
+  const tryouts = bundle?.tryouts || [];
+  const bacaan = bundle?.bacaan || [];
+
   const [baru, setBaru] = useState(false);
   const [edit, setEdit] = useState(null);
   const [tt, setTt] = useState({});
   const [busy, setBusy] = useState(false);
-
-  const load = async () => {
-    const [c, t, m] = await Promise.all([
-      crud('classes', 'GET'),
-      crud('tryouts', 'GET'),
-      crud('materials', 'GET', undefined, '?cols=id,class_id'),
-    ]);
-    setClasses(c);
-    setTryouts(t);
-    setBacaan(m);
-  };
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
 
   const act = async (fn, sukses) => {
     if (busy) return false;
     setBusy(true);
     try {
       await fn();
-      await load();
+      invalidateCache('admin:crud:classes');
+      invalidateCache('public:paket');
+      await reload({ silent: true });
       if (sukses) toast(sukses, 'success');
       return true;
     } catch (e) {

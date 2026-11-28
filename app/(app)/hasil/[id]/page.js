@@ -4,24 +4,18 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { SKD } from '@/lib/config';
+import { useCached } from '@/lib/cache';
 import { Sk, LoadError } from '@/components/Skeleton';
 
 export default function Hasil() {
   const { id } = useParams();
-  const [d, setD] = useState(null);
-  const [error, setError] = useState('');
+  const { data: d, error, reload } = useCached(`hasil:${id}`, () => api(`/api/attempt/${id}`), { ttl: 300000 });
   const [qi, setQi] = useState(0);
   const [jump, setJump] = useState(false);
   const qRef = useRef(null);
   useEffect(() => { if (jump) qRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [qi]);
 
-  const load = () => {
-    setError('');
-    api(`/api/attempt/${id}`).then(setD).catch((e) => setError(e.message));
-  };
-  useEffect(load, [id]);
-
-  if (error) return <LoadError message={error} onRetry={load} />;
+  if (error) return <LoadError message={error} onRetry={() => reload()} />;
   if (!d) {
     return (
       <div className="space-y-4" aria-busy="true">

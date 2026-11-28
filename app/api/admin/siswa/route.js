@@ -1,11 +1,59 @@
 import { db, json, err, handler } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
+async function listAllAuthUsers() {
+  const users = [];
+  let page = 1;
+  while (true) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const batch = data?.users || [];
+    users.push(...batch);
+    if (batch.length < 1000) break;
+    page += 1;
+  }
+  return users;
+}
+
 export const GET = handler(async () => {
-  const { data, error } = await db
-    .from('profiles').select('*, enrollments(class_id), instansi(name), orders(status)').eq('role', 'student').order('created_at', { ascending: false });
-  if (error) throw error;
-  return json(data);
+  const [profRes, authUsers, attRes] = await Promise.all([
+    db
+      .from('profiles')
+      .select('*, enrollments(class_id), instansi(name), orders(status)')
+      .eq('role', 'student')
+      .order('created_at', { ascending: false }),
+    listAllAuthUsers().catch(() => []),
+    db
+      .from('attempts')
+      .select('user_id,mode,subtes,started_at,tryouts(title,duration_minutes)')
+      .is('finished_at', null)
+      .order('started_at', { ascending: false }),
+  ]);
+  if (profRes.error) throw profRes.error;
+
+  const authById = Object.fromEntries(authUsers.map((u) => [u.id, u]));
+  const now = Date.now();
+  const activeByUser = {};
+  for (const a of attRes.data || []) {
+    if (activeByUser[a.user_id]) continue;
+    const startMs = new Date(a.started_at).getTime();
+    if (a.mode === 'tryout' && a.tryouts?.duration_minutes) {
+      if (now > startMs + a.tryouts.duration_minutes * 60000 + 60000) continue;
+    }
+    activeByUser[a.user_id] = {
+      mode: a.mode,
+      subtes: a.subtes,
+      title: a.tryouts?.title || '',
+      started_at: a.started_at,
+    };
+  }
+
+  const enriched = (profRes.data || []).map((s) => ({
+    ...s,
+    last_sign_in_at: authById[s.id]?.last_sign_in_at || null,
+    active_attempt: activeByUser[s.id] || null,
+  }));
+  return json(enriched);
 }, { admin: true });
 
 // Buat akun siswa (setelah pembayaran dikonfirmasi) + langsung beri akses paket.

@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '@/lib/api';
 import { rupiah, paketLabel } from '@/lib/config';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast, confirmBox, promptBox } from '@/lib/dialog';
 import { Sk } from '@/components/Skeleton';
 
@@ -13,12 +14,20 @@ const BADGE = {
 };
 
 export default function AdminPesanan() {
-  const [orders, setOrders] = useState(null);
+  const { data: ordersData, reload } = useCached(
+    'admin:orders',
+    () => api('/api/admin/orders'),
+    { ttl: 45000, onError: (e) => toast(e.message, 'error') }
+  );
+  const orders = ordersData ?? null;
   const [filter, setFilter] = useState('pending');
   const [busyId, setBusyId] = useState('');
+  const [reloading, setReloading] = useState(false);
 
-  const load = async () => setOrders(await api('/api/admin/orders'));
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
+  const load = async () => {
+    setReloading(true);
+    try { await reload({ silent: true }); } finally { setReloading(false); }
+  };
 
   const proses = async (order, action) => {
     if (busyId) return;
@@ -41,7 +50,8 @@ export default function AdminPesanan() {
     setBusyId(order.id);
     try {
       await api('/api/admin/orders', { method: 'PATCH', body: { id: order.id, action, admin_note: adminNote } });
-      await load();
+      invalidateCache('admin:siswa');
+      await reload({ silent: true });
       toast(action === 'approve' ? 'Pesanan disetujui dan paket diaktifkan.' : 'Pesanan ditolak.', 'success');
     } catch (e) {
       toast(e.message, 'error');
@@ -61,7 +71,7 @@ export default function AdminPesanan() {
             <h1 className="font-display text-2xl font-bold text-ink">Pesanan paket</h1>
             <p className="mt-1 text-sm text-muted">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
           </div>
-          <button type="button" className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>Muat ulang</button>
+          <button type="button" className="btn-o" disabled={reloading} onClick={() => load().catch((e) => toast(e.message, 'error'))}>{reloading ? 'Memuat…' : 'Muat ulang'}</button>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">

@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useCached, invalidateCache } from '@/lib/cache';
 import { toast, confirmBox } from '@/lib/dialog';
 import ImageInput from '@/components/ImageInput';
 import { Sk } from '@/components/Skeleton';
@@ -13,22 +14,31 @@ const blank = { id: null, title: '', body: '', image_url: '', link_url: '' };
 // Kelola bacaan untuk satu paket (id di alamat = id paket).
 export default function AdminBacaan() {
   const { id } = useParams();
-  const [paket, setPaket] = useState(null);
-  const [list, setList] = useState(null);
+  const { data: bundle, reload } = useCached(
+    `admin:bacaan:${id}`,
+    async () => {
+      const [cs, list] = await Promise.all([api('/api/admin/crud/classes'), crud('GET', undefined, `?class_id=${id}`)]);
+      return { paket: cs.find((c) => c.id === id) || null, list };
+    },
+    { ttl: 60000, onError: (e) => toast(e.message, 'error') }
+  );
+  const paket = bundle?.paket || null;
+  const list = bundle?.list ?? null;
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
-
-  const load = async () => {
-    const [cs, ms] = await Promise.all([api('/api/admin/crud/classes'), crud('GET', undefined, `?class_id=${id}`)]);
-    setPaket(cs.find((c) => c.id === id) || null);
-    setList(ms);
-  };
-  useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
 
   const act = async (fn, sukses) => {
     if (busy) return false;
     setBusy(true);
-    try { await fn(); await load(); if (sukses) toast(sukses, 'success'); return true; }
+    try {
+      await fn();
+      invalidateCache('admin:paket');
+      invalidateCache('bacaan:');
+      invalidateCache('public:paket');
+      await reload({ silent: true });
+      if (sukses) toast(sukses, 'success');
+      return true;
+    }
     catch (e) { toast(e.message, 'error'); return false; }
     finally { setBusy(false); }
   };

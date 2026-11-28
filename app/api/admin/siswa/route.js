@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = handler(async () => {
   const { data, error } = await db
-    .from('profiles').select('*, enrollments(class_id), instansi(name)').eq('role', 'student').order('created_at', { ascending: false });
+    .from('profiles').select('*, enrollments(class_id), instansi(name), orders(status)').eq('role', 'student').order('created_at', { ascending: false });
   if (error) throw error;
   return json(data);
 }, { admin: true });

@@ -12,7 +12,7 @@ export default function AdminLayout({ children }) {
       links={[
         { href: '/admin', label: 'Paket dan tryout' },
         { href: '/admin/pesanan', label: 'Pesanan' },
-        { href: '/admin/siswa', label: 'Siswa' },
+        { href: '/admin/siswa', label: 'Siswa & Akun' },
         { href: '/admin/instansi', label: 'Instansi' },
         { href: '/admin/pengumuman', label: 'Pengumuman' },
       ]}

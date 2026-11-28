@@ -25,17 +25,18 @@ const FITUR = [
 ];
 
 const LANGKAH = [
-  { judul: 'Pilih paket dan bayar', isi: 'Pilih paket yang sesuai, lalu scan QRIS dan bayar sesuai harga.' },
-  { judul: 'Kirim bukti bayar', isi: 'Kirim bukti pembayaran ke admin lewat WhatsApp, sertakan nama dan email untuk login.' },
-  { judul: 'Masuk dan mulai', isi: 'Admin membuatkan akunmu dan mengaktifkan paket. Setelah itu kamu bisa langsung mengerjakan.' },
+  { judul: 'Daftar dengan Google', isi: 'Masuk atau daftar langsung pakai akun Google dalam satu klik. Pengguna lama tetap bisa masuk dengan email.' },
+  { judul: 'Pilih paket dan bayar QRIS', isi: 'Pilih paket yang sesuai, scan QRIS, lalu unggah bukti pembayaran langsung di halaman pembelian.' },
+  { judul: 'Paket aktif dan mulai', isi: 'Admin menerima notifikasi dan menyetujui pesananmu. Setelah aktif, tryout dan latihan langsung terbuka.' },
 ];
 
 const FAQ = [
   { t: 'Apa bedanya jenis paket?', j: 'Paket Tryout berisi beberapa tryout berwaktu. Latihan + Tryout menambahkan latihan tanpa waktu per subtes. Paket Topik hanya berisi satu subtes, misalnya TIU saja. Paket Bacaan berisi materi untuk dibaca. Harganya berbeda sesuai isinya.' },
-  { t: 'Bagaimana cara membayar?', j: 'Bayar lewat QRIS, lalu kirim bukti pembayaran ke admin lewat WhatsApp. Tombol kirimnya ada di bawah paket yang kamu pilih.' },
-  { t: 'Kapan akunku aktif?', j: 'Akun dibuat admin setelah bukti pembayaranmu dicek. Email dan password dikirim lewat WhatsApp, dan password bisa kamu ganti sendiri di menu Profil.' },
+  { t: 'Bagaimana cara mendaftar dan membayar?', j: 'Klik Masuk dan lanjutkan dengan akun Google, atau klik Beli paket lalu masuk dengan Google. Setelah itu scan QRIS dan unggah bukti pembayaran langsung di aplikasi.' },
+  { t: 'Kapan paketku aktif setelah bayar?', j: 'Setelah kamu mengunggah bukti pembayaran, admin otomatis mendapat notifikasi email untuk mengecek dan mengaktifkan paket di akunmu.' },
+  { t: 'Apakah akun lama masih bisa masuk?', j: 'Bisa. Pengguna lama yang memakai email dan password tetap bisa masuk lewat halaman Masuk seperti biasa.' },
   { t: 'Apakah bisa dikerjakan di ponsel?', j: 'Bisa. Tampilan ujian dan semua menu dirancang untuk layar ponsel, termasuk daftar nomor soal dan tombol ragu-ragu.' },
-  { t: 'Bagaimana kalau lupa password?', j: 'Gunakan tautan Lupa password di halaman masuk untuk menerima tautan reset lewat email. Jika email tidak masuk, minta admin mengganti passwordmu lewat WhatsApp.' },
+  { t: 'Bagaimana kalau lupa password?', j: 'Untuk akun email/password, gunakan tautan Lupa password di halaman masuk untuk reset lewat email. Jika masuk dengan Google, kamu tidak perlu password aplikasi.' },
   { t: 'Berapa nilai ambang batasnya?', j: `Di sini memakai TWK ${SKD.kategori.TWK.ambang}, TIU ${SKD.kategori.TIU.ambang}, dan TKP ${SKD.kategori.TKP.ambang}. Hasil tryout menandai tiap kategori yang sudah memenuhi ambang batas.` },
 ];
 
@@ -132,7 +133,7 @@ export default function Home() {
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <a href="#paket" className="btn !min-h-12 !px-7 !text-base shadow-[3px_3px_0_0_#1c1c1c]">Lihat paket</a>
-              <Link href="/login" className="btn-o !min-h-12 !bg-white !px-7 !text-base">Sudah punya akun? Masuk</Link>
+              <Link href="/login" className="btn-o !min-h-12 !bg-white !px-7 !text-base">Masuk / Daftar Google</Link>
             </div>
             <ul className="mt-8 space-y-2 text-sm text-ink/80">
               {['Timer tetap berjalan walau halaman ditutup', 'Pembahasan di setiap soal, bisa dibuka lagi dari Riwayat', 'Ranking per instansi tujuan'].map((x) => (

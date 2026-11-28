@@ -102,6 +102,11 @@ export default function Dashboard() {
   }, [open]);
   if (!me) return null; // layout sudah menampilkan kerangka
   const murid = me.profile.role !== 'admin';
+  const ownedIds = new Set(me.classes.map((c) => c.id));
+  const pendingOrders = (me.orders || []).filter((o) => o.status === 'pending' && !ownedIds.has(o.class_id));
+  const latestRejected = (me.orders || []).find(
+    (o) => o.status === 'rejected' && !ownedIds.has(o.class_id) && !pendingOrders.some((p) => p.class_id === o.class_id)
+  );
 
   return (
     <>
@@ -133,11 +138,30 @@ export default function Dashboard() {
         </div>
       )}
 
+      {murid && pendingOrders.length > 0 && (
+        <div className="mt-5 rounded-3xl border border-ink bg-sky p-4 text-sm">
+          <p className="font-medium">Pembelian sedang diproses</p>
+          <p className="mt-1 text-ink/80">
+            Paket {pendingOrders.map((o) => `"${o.class_title}"`).join(', ')} menunggu verifikasi admin. Setelah disetujui, paket langsung muncul di bawah ini.
+          </p>
+        </div>
+      )}
+
+      {murid && latestRejected && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-ink bg-sun p-4 text-sm">
+          <div>
+            <p className="font-medium">Pembayaran paket &ldquo;{latestRejected.class_title}&rdquo; belum disetujui</p>
+            {latestRejected.admin_note && <p className="mt-0.5 text-ink/80">Catatan admin: {latestRejected.admin_note}</p>}
+          </div>
+          <Link href={`/tambah-paket?beli=${encodeURIComponent(latestRejected.class_id)}`} className="btn">Unggah ulang bukti</Link>
+        </div>
+      )}
+
       {me.classes.length === 0 && (
         <div className="card mt-6">
           <p>Kamu belum punya paket aktif.</p>
-          <p className="mt-1 text-sm text-ink/60">Sudah bayar? Hubungi admin lewat WhatsApp supaya paketmu diaktifkan.</p>
-          <Link href="/tambah-paket" className="btn mt-4">Pilih paket</Link>
+          <p className="mt-1 text-sm text-ink/60">Pilih paket yang ingin diikuti, bayar lewat QRIS, lalu unggah bukti bayar supaya paketmu diaktifkan admin.</p>
+          <Link href="/tambah-paket" className="btn mt-4">Pilih dan beli paket</Link>
         </div>
       )}
 
@@ -186,7 +210,7 @@ export default function Dashboard() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-7 w-7" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               </span>
               <span className="text-lg font-medium">Tambah paket</span>
-              <span className="max-w-[16rem] text-sm text-ink/60">Pilih paket lain, bayar lewat QRIS, lalu konfirmasi ke admin lewat WhatsApp.</span>
+              <span className="max-w-[16rem] text-sm text-ink/60">Pilih paket lain, bayar lewat QRIS, lalu unggah bukti bayar di web.</span>
             </Link>
           )}
         </div>

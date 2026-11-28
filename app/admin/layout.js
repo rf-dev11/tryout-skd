@@ -9,7 +9,13 @@ export default function AdminLayout({ children }) {
     <Shell
       me={me}
       admin
-      links={[{ href: '/admin', label: 'Paket dan tryout' }, { href: '/admin/siswa', label: 'Siswa' }, { href: '/admin/instansi', label: 'Instansi' }, { href: '/admin/pengumuman', label: 'Pengumuman' }]}
+      links={[
+        { href: '/admin', label: 'Paket dan tryout' },
+        { href: '/admin/pesanan', label: 'Pesanan' },
+        { href: '/admin/siswa', label: 'Siswa' },
+        { href: '/admin/instansi', label: 'Instansi' },
+        { href: '/admin/pengumuman', label: 'Pengumuman' },
+      ]}
     >
       {me ? children : error ? <LoadError message={error} onRetry={retry} /> : <PageSkeleton cards={2} />}
     </Shell>

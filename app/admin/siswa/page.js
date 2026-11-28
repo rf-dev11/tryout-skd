@@ -71,8 +71,8 @@ export default function AdminSiswa() {
   return (
     <div className="space-y-6">
       <form onSubmit={create} className="card space-y-4">
-        <h2 className="text-xl font-medium">Buat akun siswa</h2>
-        <p className="text-sm text-ink/60">Buat setelah bukti pembayaran QRIS dari WhatsApp kamu cek. Kirim email dan password ini ke siswa.</p>
+        <h2 className="text-xl font-medium">Buat akun siswa manual</h2>
+        <p className="text-sm text-ink/60">Siswa baru kini bisa daftar sendiri pakai akun Google. Form ini tetap tersedia jika ingin membuatkan akun email + password secara manual.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div><label className="label">Nama lengkap</label><input className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
           <div><label className="label">Email</label><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>

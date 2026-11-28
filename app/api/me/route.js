@@ -8,11 +8,17 @@ export const GET = handler(async (req, user) => {
   if (user.role === 'admin') return json({ profile: user, classes: [], announcements: [] });
 
   // Gelombang 1: semua yang tidak saling bergantung dijalankan bersamaan (lebih cepat di koneksi lambat).
-  const [, enr, ann, inst] = await Promise.all([
+  const [, enr, ann, inst, ord] = await Promise.all([
     settleExpired(user.id),
     db.from('enrollments').select('classes(*)').eq('user_id', user.id),
     db.from('announcements').select('id,title,body,created_at').eq('is_active', true).order('created_at', { ascending: false }).limit(3),
     user.instansi_id ? db.from('instansi').select('name').eq('id', user.instansi_id).maybeSingle() : null,
+    db
+      .from('orders')
+      .select('id,class_id,amount,status,note,admin_note,created_at,reviewed_at,classes(title)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20),
   ]);
   const classes = (enr.data || [])
     .map((e) => e.classes)
@@ -36,6 +42,11 @@ export const GET = handler(async (req, user) => {
   return json({
     profile: { ...user, instansi_name: inst?.data?.name || null },
     announcements: ann.data || [],
+    orders: (ord?.data || []).map((o) => ({
+      ...o,
+      class_title: o.classes?.title || 'Paket',
+      classes: undefined,
+    })),
     classes: classes.map((c) => ({
       ...c,
       materials: (mats.data || []).filter((m) => m.class_id === c.id),

@@ -32,6 +32,21 @@ create table enrollments (
   primary key (user_id, class_id)
 );
 
+create table orders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references profiles(id) on delete cascade,
+  class_id uuid not null references classes(id) on delete cascade,
+  amount integer not null default 0,
+  proof_url text,
+  note text,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  admin_note text,
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+create index orders_user_idx on orders(user_id, created_at desc);
+create index orders_status_idx on orders(status, created_at desc);
+
 create table tryouts (
   id uuid primary key default gen_random_uuid(),
   class_id uuid not null references classes(id) on delete cascade,
@@ -101,6 +116,7 @@ alter table instansi enable row level security;
 alter table announcements enable row level security;
 alter table classes enable row level security;
 alter table enrollments enable row level security;
+alter table orders enable row level security;
 alter table tryouts enable row level security;
 alter table questions enable row level security;
 alter table options enable row level security;
@@ -109,8 +125,9 @@ alter table answers enable row level security;
 
 create policy "kelas aktif boleh dibaca" on classes for select using (is_active);
 
--- Bucket gambar soal
+-- Bucket gambar soal & bukti bayar
 insert into storage.buckets (id, name, public) values ('soal', 'soal', true) on conflict do nothing;
+insert into storage.buckets (id, name, public) values ('bukti', 'bukti', false) on conflict do nothing;
 
 -- Admin pertama: buat user di Authentication > Users > Add user, salin UUID-nya, lalu:
 -- insert into profiles (id, full_name, email, role) values ('UUID-ADMIN', 'Admin', 'email@admin.com', 'admin');

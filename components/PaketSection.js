@@ -1,6 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { WA_ADMIN, SKD, rupiah, paketLabel, PAKET } from '@/lib/config';
+import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api';
+import { loadMe } from '@/lib/useMe';
+import { toast } from '@/lib/dialog';
 import Price from './Price';
 import PaketBanner from './PaketBanner';
 import { Sk } from './Skeleton';
@@ -23,12 +28,20 @@ function isi(p) {
   return out;
 }
 
-export default function PaketSection({ owned = [], buyer = null }) {
+export default function PaketSection({ owned = [], buyer = null, orders = [], initialPickId = '', onOrderSubmitted = null }) {
+  const router = useRouter();
   const [list, setList] = useState(null);
   const [gagal, setGagal] = useState(false);
   const [pick, setPick] = useState(null);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [pickedInit, setPickedInit] = useState(false);
+
   // Di dashboard peserta: paket yang sudah dimiliki tidak ditawarkan lagi.
   const shown = list ? list.filter((p) => !owned.includes(p.id)) : null;
+  const pendingSet = new Set((orders || []).filter((o) => o.status === 'pending').map((o) => o.class_id));
 
   const load = () => {
     setGagal(false);
@@ -50,16 +63,68 @@ export default function PaketSection({ owned = [], buyer = null }) {
   }, []);
 
   useEffect(() => {
+    if (buyer && initialPickId && shown && !pickedInit) {
+      const target = shown.find((p) => p.id === initialPickId);
+      if (target && !pendingSet.has(target.id)) setPick(target);
+      setPickedInit(true);
+    }
+  }, [buyer, initialPickId, shown, pickedInit]);
+
+  useEffect(() => {
     if (pick) document.getElementById('cara-bayar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [pick]);
 
-  // Peserta yang sudah login: nama dan email ikut terisi, jadi admin langsung tahu akun mana yang diaktifkan.
-  const pesan = pick
-    ? buyer
-      ? `Halo admin, saya ${buyer.name} (${buyer.email}) ingin menambah paket "${pick.title}" (${rupiah(pick.price)}). Saya sudah bayar lewat QRIS, bukti pembayaran saya lampirkan.`
-      : `Halo admin, saya sudah bayar paket "${pick.title}" (${rupiah(pick.price)}) lewat QRIS. Bukti pembayaran saya lampirkan.\n\nNama:\nEmail untuk login:`
+  useEffect(() => {
+    if (!file) {
+      setPreview('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const pilihPaket = async (p) => {
+    if (buyer) {
+      setPick(p);
+      setFile(null);
+      setNote('');
+      return;
+    }
+    // Di beranda: cek sesi dulu. Belum login -> arahkan login/daftar Google, lalu kembali ke pembelian paket ini.
+    const { data } = await supabase.auth.getSession();
+    if (data.session) router.push(`/tambah-paket?beli=${encodeURIComponent(p.id)}`);
+    else router.push(`/login?beli=${encodeURIComponent(p.id)}`);
+  };
+
+  const kirimBukti = async (e) => {
+    e.preventDefault();
+    if (!pick) return;
+    if (!file) return toast('Pilih foto atau screenshot bukti pembayaran QRIS terlebih dahulu.', 'warn');
+    setSubmitting(true);
+    try {
+      const fd = new FormData();
+      fd.append('class_id', pick.id);
+      fd.append('note', note.trim());
+      fd.append('file', file);
+      await api('/api/orders', { method: 'POST', body: fd });
+      toast('Bukti pembayaran terkirim! Admin sudah diberitahu lewat email dan akan segera mengaktifkan paketmu.', 'success');
+      setPick(null);
+      setFile(null);
+      setNote('');
+      await loadMe({ force: true }).catch(() => {});
+      onOrderSubmitted?.();
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const waPesan = pick && buyer
+    ? `Halo admin, saya ${buyer.name} (${buyer.email}) ingin menanyakan pembelian paket "${pick.title}" (${rupiah(pick.price)}).`
     : '';
-  const wa = pick ? `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(pesan)}` : '';
+  const waUrl = WA_ADMIN && waPesan ? `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(waPesan)}` : '';
 
   return (
     <div>
@@ -77,13 +142,14 @@ export default function PaketSection({ owned = [], buyer = null }) {
       )}
       {shown && !gagal && shown.length === 0 && (
         <p className="card text-sm text-ink/70">
-          {owned.length > 0 ? 'Belum ada paket lain yang bisa ditambahkan saat ini.' : 'Belum ada paket yang dibuka.'} Hubungi admin lewat WhatsApp untuk info terbaru.
+          {owned.length > 0 ? 'Belum ada paket lain yang bisa ditambahkan saat ini.' : 'Belum ada paket yang dibuka.'} Hubungi admin jika butuh info terbaru.
         </p>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown?.map((p, n) => {
           const tone = TONES[n % TONES.length];
+          const isPending = buyer && pendingSet.has(p.id);
           return (
             <article
               key={p.id}
@@ -103,29 +169,82 @@ export default function PaketSection({ owned = [], buyer = null }) {
                   ))}
                 </ul>
                 <div className="mt-5"><Price price={p.price} original={p.original_price} /></div>
-                <button className="btn mt-4" onClick={() => setPick(p)}>Beli paket</button>
+                {isPending ? (
+                  <span className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-ink bg-white/80 px-4 py-2 text-center text-sm font-medium text-ink">
+                    Menunggu konfirmasi admin
+                  </span>
+                ) : (
+                  <button className="btn mt-4" onClick={() => pilihPaket(p)}>Beli paket</button>
+                )}
               </div>
             </article>
           );
         })}
       </div>
 
-      {pick && (
-        <div id="cara-bayar" className="mt-6 scroll-mt-6 rounded-3xl bg-frame p-5 text-white sm:p-6">
-          <h3 className="text-xl font-medium">Cara membeli {pick.title}</h3>
-          <div className="mt-4 grid gap-6 sm:grid-cols-[220px_1fr]">
-            <img src="/qris.png" alt="QRIS pembayaran" className="w-full max-w-[220px] rounded-2xl bg-white p-2" />
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-white/85">
-              <li>Scan QRIS dan bayar tepat {rupiah(pick.price)}.</li>
-              <li>Kirim bukti pembayaran ke admin lewat WhatsApp.</li>
-              <li>{buyer ? 'Admin mengaktifkan paket di akunmu. Setelah itu paket muncul di dashboard.' : 'Admin membuat akun dan mengaktifkan paketmu. Setelah itu kamu bisa masuk dan mulai belajar.'}</li>
-            </ol>
+      {buyer && pick && (
+        <form id="cara-bayar" onSubmit={kirimBukti} className="mt-6 scroll-mt-6 rounded-3xl bg-frame p-5 text-white sm:p-6">
+          <h3 className="text-xl font-medium">Pembayaran paket {pick.title}</h3>
+          <div className="mt-4 grid gap-6 lg:grid-cols-[220px_1fr]">
+            <div>
+              <img src="/qris.png" alt="QRIS pembayaran" className="w-full max-w-[220px] rounded-2xl bg-white p-2" />
+              <p className="mt-2 text-sm text-white/80">Total bayar: <strong className="text-sun">{rupiah(pick.price)}</strong></p>
+            </div>
+            <div className="space-y-4">
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/85">
+                <li>Scan QRIS di samping dan bayar tepat <strong>{rupiah(pick.price)}</strong>.</li>
+                <li>Unggah screenshot atau foto bukti pembayaran QRIS di bawah ini.</li>
+                <li>Admin otomatis menerima notifikasi email dan segera mengaktifkan paket di akunmu.</li>
+              </ol>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white" htmlFor="bukti-bayar">Bukti pembayaran (wajib)</label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label htmlFor="bukti-bayar" className="btn-o cursor-pointer !border-white/50 !bg-white/10 !text-white hover:!bg-white/20">
+                    {file ? 'Ganti gambar bukti' : 'Pilih gambar bukti'}
+                  </label>
+                  <input
+                    id="bukti-bayar"
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  />
+                  {file && <span className="max-w-xs truncate text-xs text-white/80">{file.name}</span>}
+                </div>
+                {preview && (
+                  <img src={preview} alt="Pratinjau bukti bayar" className="mt-3 max-h-52 rounded-2xl border border-white/30 bg-white object-contain" />
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white" htmlFor="catatan-bayar">Catatan untuk admin (opsional)</label>
+                <input
+                  id="catatan-bayar"
+                  className="input !border-white/30 !bg-white !text-ink"
+                  placeholder="Contoh: Transfer a.n. Budi, pukul 11.30"
+                  maxLength={300}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button type="submit" className="btn" disabled={submitting}>
+                  {submitting ? 'Mengirim bukti…' : 'Kirim bukti pembayaran'}
+                </button>
+                <button type="button" className="btn-o !border-white/50 !text-white hover:!bg-white/10" disabled={submitting} onClick={() => setPick(null)}>
+                  Tutup
+                </button>
+                {waUrl && (
+                  <a href={waUrl} target="_blank" rel="noreferrer" className="text-xs text-white/75 underline underline-offset-4 hover:text-white">
+                    Butuh bantuan? Chat WhatsApp admin
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={wa} target="_blank" rel="noreferrer" className="btn">Kirim bukti bayar ke WhatsApp</a>
-            <button className="btn-o !border-white/50 !text-white hover:!bg-white/10" onClick={() => setPick(null)}>Tutup</button>
-          </div>
-        </div>
+        </form>
       )}
     </div>
   );

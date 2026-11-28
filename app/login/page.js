@@ -1,16 +1,48 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { clearMe, loadMe } from '@/lib/useMe';
 
-export default function Login() {
+function LoginInner() {
   const router = useRouter();
+  const sp = useSearchParams();
+  const beli = sp.get('beli') || '';
+  const nextParam = sp.get('next') || '';
+  const nextUrl = beli ? `/tambah-paket?beli=${encodeURIComponent(beli)}` : nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  useEffect(() => {
+    if (!nextUrl) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace(nextUrl);
+    });
+  }, [nextUrl, router]);
+
+  const googleLogin = async () => {
+    setGoogleBusy(true);
+    setError('');
+    try {
+      if (nextUrl) sessionStorage.setItem('post_login_next', nextUrl);
+      else sessionStorage.removeItem('post_login_next');
+    } catch {
+      // Abaikan jika sessionStorage tidak tersedia
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) {
+      setError('Gagal membuka login Google. Coba lagi beberapa saat.');
+      setGoogleBusy(false);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -25,7 +57,7 @@ export default function Login() {
     try {
       clearMe({ silent: true });
       const me = await loadMe({ force: true }); // data akun sudah siap saat halaman berikutnya terbuka
-      router.replace(me.profile.role === 'admin' ? '/admin' : '/dashboard');
+      router.replace(me.profile.role === 'admin' ? '/admin' : nextUrl || '/dashboard');
     } catch {
       setError('Akun belum diaktifkan admin. Hubungi admin lewat WhatsApp.');
       await supabase.auth.signOut();
@@ -36,25 +68,64 @@ export default function Login() {
   return (
     <div className="auth-wrap">
       <div className="auth-frame">
-      <form onSubmit={submit} className="auth-panel">
-        <Link href="/" className="block text-lg font-medium tracking-tight text-flame">OneShoot ASN</Link>
-        <h1 className="text-3xl font-medium tracking-tight">Masuk</h1>
-        <div>
-          <label className="label">Email</label>
-          <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <div className="auth-panel">
+          <Link href="/" className="block text-lg font-medium tracking-tight text-flame">OneShoot ASN</Link>
+          <h1 className="text-3xl font-medium tracking-tight">Masuk atau daftar</h1>
+
+          {beli && (
+            <p className="rounded-xl border border-ink bg-sun p-3 text-sm">
+              Masuk dengan akun Google atau akun yang sudah ada untuk membeli paket pilihanmu.
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={googleLogin}
+            disabled={googleBusy || loading}
+            className="btn-o w-full !bg-white !font-medium shadow-[2px_2px_0_0_#1c1c1c]"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z" />
+              <path fill="#34A853" d="M3.6 7.3l3.2 2.3C7.7 7.4 9.7 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 8.3 2.5 5.1 4.6 3.6 7.3z" />
+              <path fill="#FBBC05" d="M12 21.5c2.5 0 4.7-.8 6.3-2.3l-2.9-2.4c-.8.5-1.9.9-3.4.9-2.6 0-4.8-1.8-5.6-4.2l-3.2 2.5c1.5 3.2 4.8 5.5 8.8 5.5z" />
+              <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.1 2.9l2.9 2.4c1.7-1.6 2.8-4 2.8-7.6z" />
+            </svg>
+            {googleBusy ? 'Membuka Google…' : 'Lanjutkan dengan Google'}
+          </button>
+
+          <div className="flex items-center gap-3 text-xs text-ink/50">
+            <span className="h-px flex-1 bg-ink/15" />
+            <span>atau masuk dengan email</span>
+            <span className="h-px flex-1 bg-ink/15" />
+          </div>
+
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="label">Email</label>
+              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label className="label">Password</label>
+              <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            {error && <p className="rounded-xl border border-ink bg-sun p-3 text-sm">{error}</p>}
+            <button className="btn w-full" disabled={loading || googleBusy}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
+            <Link href="/lupa-password" className="block text-sm font-medium text-flame underline-offset-4 hover:underline">Lupa password?</Link>
+          </form>
+
+          <p className="text-xs text-ink/60">
+            Belum punya akun? Klik <strong>Lanjutkan dengan Google</strong> di atas untuk daftar otomatis, lalu pilih paket yang ingin dibeli.
+          </p>
         </div>
-        <div>
-          <label className="label">Password</label>
-          <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        </div>
-        {error && <p className="rounded-xl border border-ink bg-sun p-3 text-sm">{error}</p>}
-        <button className="btn w-full" disabled={loading}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
-        <Link href="/lupa-password" className="block text-sm font-medium text-flame underline-offset-4 hover:underline">Lupa password?</Link>
-        <p className="text-sm text-ink/60">
-          Belum punya akun? <Link href="/#paket" className="font-medium text-ink underline underline-offset-4">Beli paket</Link>, lalu admin akan membuatkan akunmu.
-        </p>
-      </form>
       </div>
     </div>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<div className="auth-wrap"><div className="auth-frame"><div className="auth-panel"><p className="text-sm text-ink/60">Memuat halaman masuk…</p></div></div></div>}>
+      <LoginInner />
+    </Suspense>
   );
 }

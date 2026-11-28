@@ -83,15 +83,18 @@ export default function Profil() {
     setBusyPw(false);
   };
 
+  const showPasswordCard = me.profile.has_password !== false;
+
   return (
     <>
       <h1 className="text-3xl font-medium tracking-tight">Profil</h1>
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+      <div className={`mt-5 grid items-start gap-5 ${showPasswordCard ? 'lg:grid-cols-2' : 'max-w-xl'}`}>
         <form onSubmit={save} className="card space-y-4">
           <h2 className="text-xl font-medium">Data diri</h2>
           <div>
             <label className="label">Email login</label>
             <input className="input !bg-ink/5" disabled value={me.profile.email || ''} />
+            {!showPasswordCard && <p className="mt-1 text-xs text-ink/60">Akun ini masuk menggunakan Google.</p>}
           </div>
           <div>
             <label className="label">Nama lengkap</label>
@@ -109,26 +112,28 @@ export default function Profil() {
           <button className="btn" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan profil'}</button>
         </form>
 
-        <form onSubmit={gantiPw} className="card space-y-4">
-          <h2 className="text-xl font-medium">Ganti password</h2>
-          <div>
-            <label className="label" htmlFor="pw-lama">Password lama</label>
-            <input id="pw-lama" className="input" type={show ? 'text' : 'password'} autoComplete="current-password" required value={pw.lama} onChange={(e) => setPw({ ...pw, lama: e.target.value })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="pw-baru">Password baru (minimal 6 karakter)</label>
-            <input id="pw-baru" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.baru} onChange={(e) => setPw({ ...pw, baru: e.target.value })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="pw-ulang">Ulangi password baru</label>
-            <input id="pw-ulang" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.ulang} onChange={(e) => setPw({ ...pw, ulang: e.target.value })} />
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-4 w-4 accent-flame" checked={show} onChange={(e) => setShow(e.target.checked)} />
-            Tampilkan password
-          </label>
-          <button className="btn" disabled={busyPw}>{busyPw ? 'Memeriksa…' : 'Ganti password'}</button>
-        </form>
+        {showPasswordCard && (
+          <form onSubmit={gantiPw} className="card space-y-4">
+            <h2 className="text-xl font-medium">Ganti password</h2>
+            <div>
+              <label className="label" htmlFor="pw-lama">Password lama</label>
+              <input id="pw-lama" className="input" type={show ? 'text' : 'password'} autoComplete="current-password" required value={pw.lama} onChange={(e) => setPw({ ...pw, lama: e.target.value })} />
+            </div>
+            <div>
+              <label className="label" htmlFor="pw-baru">Password baru (minimal 6 karakter)</label>
+              <input id="pw-baru" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.baru} onChange={(e) => setPw({ ...pw, baru: e.target.value })} />
+            </div>
+            <div>
+              <label className="label" htmlFor="pw-ulang">Ulangi password baru</label>
+              <input id="pw-ulang" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.ulang} onChange={(e) => setPw({ ...pw, ulang: e.target.value })} />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 accent-flame" checked={show} onChange={(e) => setShow(e.target.checked)} />
+              Tampilkan password
+            </label>
+            <button className="btn" disabled={busyPw}>{busyPw ? 'Memeriksa…' : 'Ganti password'}</button>
+          </form>
+        )}
       </div>
     </>
   );

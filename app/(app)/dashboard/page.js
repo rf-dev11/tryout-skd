@@ -56,7 +56,7 @@ function Item({ t, paket }) {
             {subs.map((k) => (
               <Link key={k} href={`/latihan/${t.id}/${k}`} className="btn-o flex-col text-center leading-tight">
                 <span>{khususLatihan && subs.length === 1 ? `Mulai ${k}` : k}</span>
-                {lat.some((a) => a.subtes === k && !a.finished_at) && <span className="text-xs font-normal text-cobalt">lanjutkan</span>}
+                {lat.some((a) => a.subtes === k && !a.finished_at) && <span className="text-xs font-semibold text-brand">lanjutkan</span>}
               </Link>
             ))}
           </div>
@@ -73,11 +73,11 @@ function Item({ t, paket }) {
               <span className="tnum font-semibold text-ink">
                 {a.mode === 'latihan' ? `Skor ${a.score_total}` : `Total ${a.score_total}`}
               </span>
-              <Link href={`/hasil/${a.id}`} className="font-semibold text-cobalt underline-offset-4 hover:underline">Nilai dan pembahasan</Link>
+              <Link href={`/hasil/${a.id}`} className="font-semibold text-brand underline-offset-4 hover:underline">Nilai dan pembahasan</Link>
             </li>
           ))}
           {riwayat.length > 2 && (
-            <li><Link href="/riwayat" className="font-semibold text-cobalt underline-offset-4 hover:underline">Lihat {riwayat.length - 2} riwayat lainnya</Link></li>
+            <li><Link href="/riwayat" className="font-semibold text-brand underline-offset-4 hover:underline">Lihat {riwayat.length - 2} riwayat lainnya</Link></li>
           )}
         </ul>
       )}
@@ -103,13 +103,13 @@ export default function Dashboard() {
   return (
     <>
       <div className="border-b border-rule pb-5">
-        <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Halo, {me.profile.full_name}</h1>
-        <p className="mt-1 text-sm text-muted">Paket dan tryout yang aktif di akunmu.</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Halo, {me.profile.full_name}</h1>
+        <p className="mt-1 text-sm text-muted">Pilih paket aktifmu di bawah untuk mulai tryout atau latihan.</p>
       </div>
 
       {me.announcements.length > 0 && (
-        <section className="mt-6 rounded-2xl bg-frame p-5 text-white sm:p-6">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-300">
+        <section className="mt-6 rounded-2xl border-2 border-frame bg-frame p-5 text-white shadow-[4px_4px_0_0_#c23b0a] sm:p-6">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gold">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
             Pengumuman terbaru
           </div>
@@ -154,10 +154,10 @@ export default function Dashboard() {
       )}
 
       {me.classes.length === 0 && (
-        <div className="card mt-6">
-          <h2 className="font-serif text-2xl font-medium text-ink">Belum ada paket aktif</h2>
+        <div className="sheet mt-6">
+          <h2 className="font-display text-2xl font-bold text-ink">Belum ada paket aktif</h2>
           <p className="mt-1.5 max-w-lg text-sm text-muted">
-            Untuk mengikuti tryout dan latihan soal, pilih paket kelas terlebih dahulu, bayar lewat QRIS, lalu unggah bukti bayar agar paketmu diaktifkan admin.
+            Untuk mengerjakan tryout, pilih paket kelas dulu, bayar lewat QRIS, lalu unggah bukti bayar agar admin mengaktifkan paketmu.
           </p>
           <Link href="/tambah-paket" className="btn mt-5">Pilih dan beli paket</Link>
         </div>
@@ -173,14 +173,14 @@ export default function Dashboard() {
             return (
               <article
                 key={c.id}
-                className={`flex flex-col overflow-hidden rounded-2xl border bg-white transition ${
-                  isOpen ? 'border-cobalt ring-2 ring-cobalt/25' : 'border-rule hover:border-edge'
+                className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white transition ${
+                  isOpen ? 'border-brand shadow-[5px_5px_0_0_#c23b0a]' : 'border-frame shadow-[4px_4px_0_0_#0f1e33] hover:-translate-y-0.5'
                 }`}
               >
                 <PaketBanner p={c} />
                 <div className="flex flex-1 flex-col p-5">
                   <span className="chip self-start">{paketLabel(c)}</span>
-                  <h2 className="mt-3 flex-1 font-serif text-xl font-medium leading-snug text-ink">{c.title}</h2>
+                  <h2 className="mt-3 flex-1 font-display text-xl font-bold leading-snug text-ink">{c.title}</h2>
                   {bacaan ? (
                     <p className="mt-5 text-sm text-muted">{c.materials.length} materi bacaan</p>
                   ) : (
@@ -189,8 +189,8 @@ export default function Dashboard() {
                         <span>Progres pengerjaan</span>
                         <span className="text-ink">{selesai}/{total} selesai</span>
                       </div>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-subtle">
-                        <div className="h-full rounded-full bg-cobalt" style={{ width: `${total ? (selesai / total) * 100 : 0}%` }} />
+                      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-subtle">
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${total ? (selesai / total) * 100 : 0}%` }} />
                       </div>
                     </>
                   )}
@@ -209,12 +209,12 @@ export default function Dashboard() {
           {murid && (
             <Link
               href="/tambah-paket"
-              className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge bg-white p-6 text-center transition hover:border-cobalt hover:bg-subtle/60"
+              className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-edge bg-white p-6 text-center transition hover:border-brand hover:bg-subtle/60"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-cobalt text-white">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-[2px_2px_0_0_#0f1e33]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-6 w-6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               </span>
-              <span className="font-serif text-xl font-medium text-ink">Tambah paket</span>
+              <span className="font-display text-xl font-bold text-ink">Tambah paket</span>
               <span className="max-w-[16rem] text-sm text-muted">Pilih paket lain, bayar lewat QRIS, lalu unggah bukti bayar di web.</span>
             </Link>
           )}
@@ -231,8 +231,8 @@ export default function Dashboard() {
         {me.classes.filter((c) => c.id === open).map((c) => (
           <section key={c.id} id={`paket-${c.id}`} className="sheet scroll-mt-20">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-2xl font-medium text-ink">{c.title}</h2>
-              <Link href="/riwayat" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Semua riwayat nilai</Link>
+              <h2 className="font-display text-2xl font-bold text-ink">{c.title}</h2>
+              <Link href="/riwayat" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Semua riwayat nilai</Link>
             </div>
             {c.tryouts.length === 0 && c.materials.length === 0 && (
               <p className="mt-3 text-sm text-muted">Belum ada isi yang dibuka di paket ini.</p>
@@ -248,9 +248,9 @@ export default function Dashboard() {
                 <ul className="mt-2.5 space-y-2">
                   {c.materials.map((m) => (
                     <li key={m.id}>
-                      <Link href={`/bacaan/${m.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-4 py-2.5 text-sm font-medium text-ink transition hover:border-cobalt hover:bg-subtle">
+                      <Link href={`/bacaan/${m.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-4 py-2.5 text-sm font-medium text-ink transition hover:border-brand hover:bg-subtle">
                         <span className="min-w-0 truncate">{m.title}</span>
-                        <span className="shrink-0 font-semibold text-cobalt">Baca</span>
+                        <span className="shrink-0 font-semibold text-brand">Baca</span>
                       </Link>
                     </li>
                   ))}

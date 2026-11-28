@@ -36,7 +36,7 @@ export default function Riwayat() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Riwayat nilai</h1>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Riwayat nilai</h1>
       <p className="mt-1 text-sm text-muted">Semua tryout dan latihan yang sudah kamu selesaikan. Buka kembali untuk melihat pembahasan.</p>
 
       {list.length === 0 ? (
@@ -55,7 +55,7 @@ export default function Riwayat() {
             ].map(([label, val]) => (
               <div key={label} className="card !p-4 sm:!p-5">
                 <p className="text-xs font-medium text-muted">{label}</p>
-                <p className="tnum mt-1 font-serif text-3xl font-medium text-ink sm:text-4xl">{val}</p>
+                <p className="tnum mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">{val}</p>
               </div>
             ))}
           </div>
@@ -83,7 +83,7 @@ export default function Riwayat() {
                       {a.paket && <p className="truncate text-sm text-muted">{a.paket}</p>}
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="tnum font-serif text-3xl font-medium leading-none text-ink">{a.score_total}</p>
+                      <p className="tnum font-display text-3xl font-bold leading-none text-ink">{a.score_total}</p>
                       <p className="mt-1 text-xs text-muted">{a.mode === 'latihan' ? 'skor' : 'total'}</p>
                     </div>
                   </div>

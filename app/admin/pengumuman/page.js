@@ -19,7 +19,7 @@ export default function AdminPengumuman() {
   return (
     <div className="space-y-6">
       <section className="card space-y-3">
-        <h1 className="font-serif text-2xl font-medium text-ink">Pengumuman baru</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">Pengumuman baru</h1>
         <p className="text-sm text-muted">Tampil di dashboard peserta (3 terbaru yang aktif).</p>
         <input className="input" placeholder="Judul, contoh: Tryout serentak Minggu 19.00" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <textarea className="input min-h-20" placeholder="Isi pengumuman (opsional)" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
@@ -33,7 +33,7 @@ export default function AdminPengumuman() {
       </section>
 
       <section className="card">
-        <h2 className="font-serif text-xl font-medium text-ink">Daftar pengumuman ({list.length})</h2>
+        <h2 className="font-display text-xl font-bold text-ink">Daftar pengumuman ({list.length})</h2>
         <div className="mt-2 divide-y divide-rule border-t border-rule">
           {list.map((a) => (
             <div key={a.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">

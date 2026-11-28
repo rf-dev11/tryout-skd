@@ -23,10 +23,10 @@ function TambahPaketInner() {
 
   return (
     <>
-      <Link href="/dashboard" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke dashboard</Link>
-      <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Beli paket belajar</h1>
+      <Link href="/dashboard" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke dashboard</Link>
+      <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Beli paket belajar</h1>
       <p className="mt-1.5 max-w-xl text-sm text-muted">
-        Pilih paket yang kamu mau, bayar lewat QRIS, lalu unggah bukti pembayaran langsung di sini. Admin otomatis mendapat notifikasi dan segera mengaktifkan paketmu.
+        Pilih paket yang kamu mau, bayar lewat QRIS, lalu unggah bukti pembayaran langsung di sini. Admin otomatis mendapat notifikasi email dan segera mengaktifkan paketmu.
       </p>
 
       <div className="mt-6">
@@ -40,7 +40,7 @@ function TambahPaketInner() {
 
       {orders.length > 0 && (
         <section className="card mt-8">
-          <h2 className="font-serif text-xl font-medium text-ink">Riwayat pembelianmu</h2>
+          <h2 className="font-display text-xl font-bold text-ink">Riwayat pembelianmu</h2>
           <div className="mt-3 divide-y divide-rule border-t border-rule">
             {orders.map((o) => {
               const st = STATUS_INFO[o.status] || STATUS_INFO.pending;

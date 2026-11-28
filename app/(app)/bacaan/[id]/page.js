@@ -28,9 +28,9 @@ export default function Bacaan() {
 
   return (
     <>
-      <Link href="/dashboard" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke dashboard</Link>
+      <Link href="/dashboard" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke dashboard</Link>
       <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted">{paket}</p>
-      <h1 className="mt-1 font-serif text-3xl font-medium leading-tight tracking-tight text-ink sm:text-4xl">{m.title}</h1>
+      <h1 className="mt-1 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{m.title}</h1>
 
       <article className="card mt-5 max-w-3xl">
         {m.image_url && <img src={m.image_url} alt={m.title} width={800} height={450} className="mb-5 h-auto max-h-96 w-auto max-w-full rounded-xl border border-rule" />}

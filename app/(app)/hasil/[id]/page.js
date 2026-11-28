@@ -80,22 +80,22 @@ export default function Hasil() {
 
   return (
     <>
-      <Link href="/riwayat" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke riwayat</Link>
-      <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+      <Link href="/riwayat" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke riwayat</Link>
+      <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
         {d.tryout.title}{latihan && `, latihan ${a.subtes}`}
       </h1>
 
       {latihan ? (
-        <div className="mt-5 max-w-sm rounded-2xl border border-rule bg-white p-6">
+        <div className="mt-5 max-w-sm rounded-2xl border-2 border-frame bg-white p-6 shadow-[4px_4px_0_0_#0f1e33]">
           <p className="text-xs font-medium text-muted">Skor latihan {a.subtes}</p>
-          <p className="tnum mt-1 font-serif text-5xl font-medium text-ink">{a.score_total}</p>
+          <p className="tnum mt-1 font-display text-5xl font-bold text-ink">{a.score_total}</p>
           <p className="mt-2 text-sm text-muted">{tepat} dari {questions.length} soal tepat. Latihan tidak masuk ranking.</p>
         </div>
       ) : (
         <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_2fr]">
-          <div className={`rounded-2xl border p-6 ${lolos ? 'border-frame bg-frame text-white' : 'border-amberEdge bg-amberSoft text-amber'}`}>
-            <p className={`text-xs font-medium ${lolos ? 'text-slate-300' : 'text-amber'}`}>Skor total SKD</p>
-            <p className="tnum mt-1 font-serif text-5xl font-medium">{a.score_total}</p>
+          <div className={`rounded-2xl border-2 p-6 ${lolos ? 'border-frame bg-frame text-white shadow-[4px_4px_0_0_#c23b0a]' : 'border-amberEdge bg-amberSoft text-amber'}`}>
+            <p className={`text-xs font-semibold ${lolos ? 'text-gold' : 'text-amber'}`}>Skor total SKD</p>
+            <p className="tnum mt-1 font-display text-5xl font-bold">{a.score_total}</p>
             <p className={`mt-2 text-sm ${lolos ? 'text-slate-200' : 'text-amber'}`}>
               {lolos ? (penuh ? 'Memenuhi nilai ambang batas semua kategori.' : 'Memenuhi nilai ambang batas kategori yang diuji.') : 'Belum memenuhi nilai ambang batas.'}
             </p>
@@ -108,7 +108,7 @@ export default function Hasil() {
                 <div key={k} className="card flex flex-col justify-between !p-4 sm:!p-5">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted">{k}</p>
-                    <p className="tnum mt-1 font-serif text-3xl font-medium text-ink sm:text-4xl">{skor[k]}</p>
+                    <p className="tnum mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">{skor[k]}</p>
                     <p className="tnum mt-1 text-xs text-muted">Ambang batas {v.ambang} / {v.jumlah * 5}</p>
                   </div>
                   <span className={`mt-3 self-start rounded-md border px-2.5 py-0.5 text-xs font-semibold ${ok ? 'border-forestEdge bg-forestSoft text-forest' : 'border-crimsonEdge bg-crimsonSoft text-crimson'}`}>
@@ -123,7 +123,7 @@ export default function Hasil() {
 
       {topik.length > 0 && (
         <section className="card mt-6">
-          <h2 className="font-serif text-2xl font-medium text-ink">Analisis per topik</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">Analisis per topik</h2>
           {lemah.length > 0 && (
             <p className="mt-2 rounded-xl border border-amberEdge bg-amberSoft px-4 py-2.5 text-sm text-amber">
               <strong>Prioritas belajar:</strong> {lemah.map((t) => `${t.topic} (${t.category}, ${t.pct}%)`).join('; ')}.
@@ -139,7 +139,7 @@ export default function Hasil() {
                   </span>
                 </div>
                 <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-subtle">
-                  <div className={`h-full rounded-full ${t.pct < 70 ? 'bg-crimsonEdge' : 'bg-cobalt'}`} style={{ width: `${t.pct}%` }} />
+                  <div className={`h-full rounded-full ${t.pct < 70 ? 'bg-crimsonEdge' : 'bg-brand'}`} style={{ width: `${t.pct}%` }} />
                 </div>
               </div>
             ))}
@@ -149,7 +149,7 @@ export default function Hasil() {
       )}
 
       <div className="mt-10 border-t border-rule pt-6">
-        <h2 className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-3xl">Pembahasan soal</h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Pembahasan soal</h2>
         <p className="mt-1 text-sm text-muted">Pilih nomor soal untuk melihat jawabanmu, kunci, dan penjelasannya satu per satu.</p>
       </div>
 
@@ -168,7 +168,7 @@ export default function Hasil() {
                         aria-label={`Soal ${n + 1}, ${LABEL[status(q)]}`}
                         aria-current={n === curN ? 'true' : undefined}
                         onClick={() => ke(n)}
-                        className={`tnum h-11 w-11 rounded-lg border text-sm font-medium transition ${CELL[status(q)]} ${n === curN ? 'ring-2 ring-cobalt ring-offset-2' : ''}`}
+                        className={`tnum h-11 w-11 rounded-lg border text-sm font-medium transition ${CELL[status(q)]} ${n === curN ? 'ring-2 ring-brand ring-offset-2' : ''}`}
                       >
                         {n + 1}
                       </button>

@@ -69,7 +69,7 @@ export default function AdminSiswa() {
   return (
     <div className="space-y-6">
       <form onSubmit={create} className="card space-y-4">
-        <h1 className="font-serif text-2xl font-medium text-ink">Buat akun siswa manual</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">Buat akun siswa manual</h1>
         <p className="text-sm text-muted">Siswa baru kini bisa daftar sendiri pakai akun Google. Form ini tetap tersedia jika ingin membuatkan akun email + password secara manual.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div><label className="label">Nama lengkap</label><input className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
@@ -82,7 +82,7 @@ export default function AdminSiswa() {
             {classes.length === 0 && <span className="text-muted">Belum ada paket.</span>}
             {classes.map((c) => (
               <label key={c.id} className="flex min-h-8 items-center gap-2 text-ink">
-                <input type="checkbox" className="h-4 w-4 accent-cobalt" checked={f.class_ids.includes(c.id)} onChange={() => toggleNew(c.id)} />
+                <input type="checkbox" className="h-4 w-4 accent-brand" checked={f.class_ids.includes(c.id)} onChange={() => toggleNew(c.id)} />
                 {c.title}
                 <span className="text-xs text-muted">{paketLabel(c)}</span>
               </label>
@@ -93,7 +93,7 @@ export default function AdminSiswa() {
       </form>
 
       <section className="card">
-        <h2 className="font-serif text-xl font-medium text-ink">Daftar siswa ({students?.length ?? 0})</h2>
+        <h2 className="font-display text-xl font-bold text-ink">Daftar siswa ({students?.length ?? 0})</h2>
         {students === null && <Sk className="mt-3 h-20" />}
         {students?.length === 0 && <p className="mt-2 text-sm text-muted">Belum ada siswa.</p>}
         <div className="mt-3 divide-y divide-rule border-t border-rule">
@@ -134,7 +134,7 @@ export default function AdminSiswa() {
                     return (
                       <label key={c.id} className={`flex min-h-8 items-center gap-2 text-ink ${saving ? 'opacity-60' : ''}`}>
                         <input
-                          type="checkbox" className="h-4 w-4 accent-cobalt" checked={checked} disabled={saving}
+                          type="checkbox" className="h-4 w-4 accent-brand" checked={checked} disabled={saving}
                           onChange={(e) => toggleAkses(s, c, e.target.checked)}
                         />
                         {c.title}

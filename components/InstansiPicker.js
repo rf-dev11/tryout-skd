@@ -63,7 +63,7 @@ export default function InstansiPicker({ value, options, onChange, emptyLabel = 
                   role="option"
                   aria-selected={o.id === value}
                   onClick={() => pilih(o.id)}
-                  className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${o.id === value ? 'bg-subtle font-semibold text-cobalt' : 'text-ink hover:bg-subtle'}`}
+                  className={`w-full rounded-lg px-3 py-2.5 text-left text-sm ${o.id === value ? 'bg-subtle font-bold text-brand' : 'text-ink hover:bg-subtle'}`}
                 >
                   {o.name}
                 </button>

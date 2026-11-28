@@ -1,39 +1,39 @@
-# DESIGN.md: OneShoot ASN (Editorial Kertas Ujian)
+# DESIGN.md: OneShoot ASN (Target & Focus)
 
-Dial: ENERGY 2 / RHYTHM 3 / MOTION 1
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2
 
 ## 1. Identity & Audience
 
-- **Product:** OneShoot ASN, platform latihan dan simulasi tryout SKD CPNS Indonesia (TWK, TIU, TKP).
-- **Audience:** Peserta seleksi CPNS di Indonesia yang mayoritas belajar lewat ponsel dan sebagian lewat laptop.
-- **Visual Direction:** Editorial Kertas Ujian. Terinspirasi lembar ujian cetak dan buku catatan belajar serius: latar kertas krem hangat, garis batas tipis terstruktur, tipografi serif editorial berwibawa untuk judul, dan sans-serif bersih untuk teks soal. Tanpa gradient biru-ungu, tanpa glassmorphism, tanpa glow.
+- **Product:** OneShoot ASN, platform latihan dan simulasi CAT SKD CPNS Indonesia (TWK, TIU, TKP).
+- **Audience:** Pelamar CPNS di Indonesia yang berlatih di ponsel saat jeda aktivitas dan di laptop untuk simulasi penuh 100 menit.
+- **Visual Direction:** Terinspirasi langsung dari logo elang, papan target, anak panah, dan tipografi ASN (`public/logo.png`). Tegas, berenergi, dan berkarakter cetak-taktis: kertas krem hangat (`#FBF9F4`) berpadu Midnight Navy (`#0F1E33`), Burnt Target Orange (`#C23B0A`), dan Golden Amber (`#F7C647`). Tanpa gradient biru-ungu generik, tanpa glassmorphism, tanpa glow.
 
 ## 2. Color System (Verified WCAG AA)
 
 - **Neutrals:**
-  - `paper` (`#FAF8F3`): Latar utama halaman, hangat dan tidak menyilaukan mata saat ujian 100 menit.
-  - `white` (`#FFFFFF`): Permukaan kartu, lembar soal, dan formulir.
-  - `subtle` (`#F2EFE7`): Latar blok sekunder, header tabel, dan chip netral.
-  - `ink` (`#17191C`): Teks utama (`> 15:1` di atas paper/white).
-  - `muted` (`#52565E`): Teks keterangan sekunder (`> 6.8:1` di atas paper/white).
-  - `rule` (`#DCD7CC`): Garis pembatas struktural tipis (`1px`).
-  - `edge` (`#858075`): Garis tepi kontrol interaktif (`>= 3.7:1` non-text contrast).
-  - `frame` (`#172033`): Navy gelap arsip untuk sidebar, header ujian, dan blok kontras tinggi.
-- **Primary Accent (1 deliberate accent):**
-  - `cobalt` (`#1E40AF`, hover `#1E3A8A`): Biru tinta arsip untuk CTA utama dan tautan penting (`8.22:1` di atas paper, `8.72:1` teks putih di atasnya).
-- **Functional Status Colors (paired with labels/icons, never color-only):**
-  - `amber` (`#92400E`) / `amberSoft` (`#FEF3C7`) / `amberEdge` (`#D97706`): Ragu-ragu dan status menunggu verifikasi (`6.37:1`).
-  - `forest` (`#166534`) / `forestSoft` (`#DCFCE7`) / `forestEdge` (`#15803D`): Memenuhi ambang batas, tepat, dan disetujui (`6.49:1`).
-  - `crimson` (`#991B1B`) / `crimsonSoft` (`#FEE2E2`) / `crimsonEdge` (`#B91C1C`): Belum memenuhi, salah, ditolak, dan peringatan waktu kritis (`6.80:1`).
+  - `paper` (`#FBF9F4`): Latar kertas krem hangat.
+  - `subtle` (`#F3EFE6`): Permukaan sekunder untuk blok catatan dan chip.
+  - `ink` (`#121722`): Teks utama (`17.04:1` di atas paper).
+  - `muted` (`#4A5260`): Teks sekunder (`7.48:1` di atas paper, `7.87:1` di atas white).
+  - `rule` (`#DDD6C7`): Garis pemisah tipis.
+  - `edge` (`#7D776B`): Batas kontrol interaktif (`>= 3.9:1` non-text contrast).
+- **Brand Core & Accent (dari `public/logo.png`):**
+  - `frame` (`#0F1E33`): Midnight Navy dari siluet elang pada logo (`16.75:1` teks putih di atasnya).
+  - `brand` (`#C23B0A`, hover `#A33007`): Burnt Target Orange dari lingkaran target (`5.35:1` teks putih di atasnya, `5.09:1` teks brand di atas paper).
+  - `gold` (`#F7C647`): Golden Amber dari huruf ASN (`10.47:1` teks navy di atas gold dan gold di atas navy).
+- **Functional Status Colors (paired with text labels):**
+  - `amber` (`#92400E`) / `amberSoft` (`#FEF3C7`) / `amberEdge` (`#D97706`): Ragu-ragu dan status menunggu.
+  - `forest` (`#166534`) / `forestSoft` (`#DCFCE7`) / `forestEdge` (`#15803D`): Memenuhi ambang batas, jawaban tepat, dan disetujui.
+  - `crimson` (`#991B1B`) / `crimsonSoft` (`#FEE2E2`) / `crimsonEdge` (`#B91C1C`): Belum memenuhi, salah, ditolak, dan timer kritis.
 
 ## 3. Typography
 
-- **Display Serif (`--font-serif`):** `Lora`, digunakan untuk heading utama (`h1`, `h2`) dan identitas editorial `OneShoot ASN`.
-- **UI & Exam Sans (`--font-sans`):** `Plus Jakarta Sans`, dipilih untuk keterbacaan optimal teks soal panjang dan antarmuka ponsel (`text-base` 16px pada input mobile agar iOS tidak auto-zoom).
-- **Numeric Alignment:** `tabular-nums` untuk timer ujian, skor, dan nominal harga.
+- **Display (`--font-display`):** `Bricolage Grotesque`, dipakai untuk `h1`, `h2`, dan angka skor besar agar berkarakter tegas dan modern.
+- **Body & UI (`--font-sans`):** `Plus Jakarta Sans`, dipilih untuk keterbacaan soal panjang dan tombol kontrol di layar ponsel (`16px` input mobile agar iOS tidak auto-zoom).
+- **Numeric Alignment:** `tabular-nums` (`.tnum`) untuk timer ujian, skor, dan harga.
 
 ## 4. Rhythm, Elevation & Motion
 
-- **Rhythm (Dial 3):** Beranda memadukan split hero asimetris, grid paket, tabel proporsi SKD horizontal, pita gelap terpadu untuk alur & fitur, dan FAQ dua kolom.
-- **Elevation:** Permukaan aplikasi rata dengan garis `1px solid` (`border-rule`). Shadow halus (`0 16px 36px -18px rgba(23,32,51,0.2)`) hanya untuk elemen fokus utama (lembar pratinjau CAT, panel checkout, dan modal).
-- **Motion (Dial 1):** Terbatas pada transisi hover/active, rotasi penanda FAQ, dan animasi singkat toast/modal yang berhenti total di `prefers-reduced-motion: reduce`.
+- **Rhythm (Dial 3):** Beranda memadukan split hero dengan contoh soal TIU interaktif, grid paket bertumpu kartu tegas, scorecard ambang batas 3 kolom bertingkat, pita navy `#0F1E33` dengan aksen emas `#F7C647`, dan FAQ asimetris.
+- **Elevation:** Shadow offset solid `#0F1E33` (`shadow-[4px_4px_0_0_#0f1e33]`) dipakai selektif pada tombol CTA utama, kartu paket aktif, dan pratinjau CAT.
+- **Motion (Dial 2):** Transisi hover tactile (`-translate-y-0.5`), animasi masuk modal/toast, dan umpan balik interaktif soal contoh, semuanya nonaktif di `prefers-reduced-motion: reduce`.

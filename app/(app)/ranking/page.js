@@ -33,7 +33,7 @@ export default function Ranking() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Ranking peserta</h1>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Ranking peserta</h1>
       <p className="mt-1 text-sm text-muted">Memakai nilai terbaik tiap peserta. Nilai sama diurutkan dari yang selesai lebih dulu.</p>
 
       {tryouts.length === 0 ? (
@@ -74,7 +74,7 @@ export default function Ranking() {
                         </p>
                         <p className={`mt-0.5 truncate text-xs ${r.is_me ? 'text-slate-300' : 'text-muted'}`}>{r.instansi || '-'}{inst && `, umum ${r.rank_all}`}</p>
                       </div>
-                      <p className="tnum shrink-0 font-serif text-2xl font-medium">{r.total}</p>
+                      <p className="tnum shrink-0 font-display text-2xl font-bold">{r.total}</p>
                     </div>
                     <p className={`tnum mt-2 text-xs ${r.is_me ? 'text-slate-300' : 'text-muted'}`}>TWK {r.twk} / TIU {r.tiu} / TKP {r.tkp}</p>
                   </li>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import BrandMark from '@/components/BrandMark';
 
 export default function LupaPassword() {
   const [email, setEmail] = useState('');
@@ -25,13 +26,12 @@ export default function LupaPassword() {
     <div className="auth-wrap">
       <div className="auth-frame">
         <form onSubmit={submit} className="auth-panel">
-          <Link href="/" className="flex items-center gap-2 border-b border-rule pb-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
-            <span className="font-serif text-xl font-medium tracking-tight text-ink">OneShoot ASN</span>
-          </Link>
-          <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">Lupa password</h1>
+          <div className="border-b border-rule pb-4">
+            <BrandMark compact />
+          </div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Lupa password</h1>
           {sent ? (
-            <p className="rounded-xl border border-forestEdge bg-forestSoft p-3.5 text-sm text-forest">
+            <p className="rounded-xl border border-forestEdge bg-forestSoft p-3.5 text-sm font-medium text-forest">
               Jika email terdaftar, tautan untuk membuat password baru sudah dikirim. Cek kotak masuk dan folder spam.
             </p>
           ) : (
@@ -40,12 +40,12 @@ export default function LupaPassword() {
                 <label className="label" htmlFor="reset-email">Email akun</label>
                 <input id="reset-email" className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-              {error && <p className="rounded-xl border border-crimsonEdge bg-crimsonSoft p-3 text-sm text-crimson">{error}</p>}
+              {error && <p className="rounded-xl border border-crimsonEdge bg-crimsonSoft p-3 text-sm font-medium text-crimson">{error}</p>}
               <button className="btn w-full" disabled={busy}>{busy ? 'Mengirim…' : 'Kirim tautan reset'}</button>
               <p className="text-xs text-muted">Email tidak aktif? Minta admin mengganti passwordmu lewat WhatsApp.</p>
             </>
           )}
-          <Link href="/login" className="block text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke halaman masuk</Link>
+          <Link href="/login" className="block text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke halaman masuk</Link>
         </form>
       </div>
     </div>

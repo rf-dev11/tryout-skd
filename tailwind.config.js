@@ -3,14 +3,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: '#faf8f3',
-        subtle: '#f2efe7',
-        ink: '#17191c',
-        muted: '#52565e',
-        rule: '#dcd7cc',
-        edge: '#858075',
-        frame: '#172033',
-        cobalt: '#1e40af',
+        paper: '#fbf9f4',
+        subtle: '#f3efe6',
+        ink: '#121722',
+        muted: '#4a5260',
+        rule: '#ddd6c7',
+        edge: '#7d776b',
+        frame: '#0f1e33',
+        brand: '#c23b0a',
+        gold: '#f7c647',
         amber: '#92400e',
         amberSoft: '#fef3c7',
         amberEdge: '#d97706',
@@ -23,7 +24,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        display: ['var(--font-display)', 'var(--font-sans)', 'ui-sans-serif', 'sans-serif'],
       },
     },
   },

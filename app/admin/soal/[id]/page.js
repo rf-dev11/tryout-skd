@@ -84,8 +84,8 @@ export default function Soal() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke paket</Link>
-        <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-ink">{tryout?.title || 'Soal'}</h1>
+        <Link href="/admin" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke paket</Link>
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink">{tryout?.title || 'Soal'}</h1>
         <div className="mt-3 flex flex-wrap gap-2.5 text-sm">
           {Object.entries(SKD.kategori).filter(([k]) => cats.includes(k)).map(([k, v]) => {
             const n = qs.filter((q) => q.category === k).length;
@@ -102,7 +102,7 @@ export default function Soal() {
       <ImportExcel tryoutId={id} only={only} onDone={load} />
 
       <section className="card space-y-4">
-        <h2 className="font-serif text-xl font-medium text-ink">{f.id ? 'Ubah soal' : 'Soal baru'}</h2>
+        <h2 className="font-display text-xl font-bold text-ink">{f.id ? 'Ubah soal' : 'Soal baru'}</h2>
         <div className="sm:w-64">
           <label className="label">Kategori</label>
           <select className="input" value={f.category} onChange={(e) => setCategory(e.target.value)}>
@@ -142,7 +142,7 @@ export default function Soal() {
                   </select>
                 ) : (
                   <label className="flex min-h-10 items-center gap-2 text-sm text-ink">
-                    <input type="radio" name="kunci" className="h-4 w-4 accent-cobalt" checked={o.points === 5} onChange={() => setKey(n)} />
+                    <input type="radio" name="kunci" className="h-4 w-4 accent-brand" checked={o.points === 5} onChange={() => setKey(n)} />
                     Kunci
                   </label>
                 )}
@@ -169,7 +169,7 @@ export default function Soal() {
         if (!list.length) return null;
         return (
           <section key={k} className="card">
-            <h2 className="font-serif text-xl font-medium text-ink">{k} ({list.length})</h2>
+            <h2 className="font-display text-xl font-bold text-ink">{k} ({list.length})</h2>
             <div className="mt-2 divide-y divide-rule border-t border-rule">
               {list.map((q, n) => (
                 <div key={q.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">

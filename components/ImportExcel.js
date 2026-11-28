@@ -94,7 +94,7 @@ export default function ImportExcel({ tryoutId, only = null, onDone }) {
 
   return (
     <section className="card space-y-3">
-      <h2 className="font-serif text-xl font-medium text-ink">Impor soal dari Excel</h2>
+      <h2 className="font-display text-xl font-bold text-ink">Impor soal dari Excel</h2>
       <p className="text-sm text-muted">
         Isi template, lalu unggah. Soal ditambahkan setelah soal yang sudah ada. Gambar diunggah manual lewat tombol Ubah pada soal.
       </p>

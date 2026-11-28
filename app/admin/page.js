@@ -62,7 +62,7 @@ export default function AdminPaket() {
     <div className="space-y-6">
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-2xl font-medium text-ink">Paket dan tryout</h1>
+          <h1 className="font-display text-2xl font-bold text-ink">Paket dan tryout</h1>
           {!baru && <button type="button" className="btn" onClick={() => { setBaru(true); setEdit(null); }}>Tambah paket</button>}
         </div>
         {baru && (
@@ -90,7 +90,7 @@ export default function AdminPaket() {
           <section key={c.id} className="card">
             {edit === c.id ? (
               <div>
-                <h2 className="mb-4 font-serif text-xl font-medium text-ink">Ubah paket</h2>
+                <h2 className="mb-4 font-display text-xl font-bold text-ink">Ubah paket</h2>
                 <PaketForm
                   initial={c}
                   submitText="Simpan perubahan"
@@ -108,7 +108,7 @@ export default function AdminPaket() {
                   {c.banner_url && <img src={c.banner_url} alt={c.title} width={160} height={90} className="hidden aspect-[16/9] w-40 shrink-0 rounded-xl border border-rule object-cover sm:block" />}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-serif text-xl font-medium text-ink">{c.title}</h2>
+                      <h2 className="font-display text-xl font-bold text-ink">{c.title}</h2>
                       <span className="chip">{paketLabel(c)}</span>
                       {!c.is_active && <span className="rounded-md border border-amberEdge bg-amberSoft px-2.5 py-0.5 text-xs font-semibold text-amber">Disembunyikan dari beranda</span>}
                     </div>

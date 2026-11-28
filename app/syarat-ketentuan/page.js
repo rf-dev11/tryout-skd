@@ -9,8 +9,8 @@ export default function SyaratKetentuan() {
   return (
     <div className="min-h-screen bg-paper px-4 py-10 sm:px-7">
       <main className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke beranda</Link>
-        <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Syarat dan Ketentuan</h1>
+        <Link href="/" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Kembali ke beranda</Link>
+        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Syarat dan Ketentuan</h1>
         <p className="mt-2 text-sm text-muted">Terakhir diperbarui: 28 November 2026</p>
 
         <div className="card mt-6 space-y-5 text-sm leading-relaxed text-ink sm:p-7">
@@ -42,7 +42,7 @@ export default function SyaratKetentuan() {
             </p>
             {WA_ADMIN && (
               <p className="mt-2">
-                <a href={`https://wa.me/${WA_ADMIN}`} target="_blank" rel="noreferrer" className="font-semibold text-cobalt underline underline-offset-4">
+                <a href={`https://wa.me/${WA_ADMIN}`} target="_blank" rel="noreferrer" className="font-semibold text-brand underline underline-offset-4">
                   Hubungi admin lewat WhatsApp
                 </a>
               </p>

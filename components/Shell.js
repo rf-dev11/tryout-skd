@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLogout } from '@/lib/useMe';
+import BrandMark from './BrandMark';
 import { Sk } from './Skeleton';
 
 const STUDENT = [
@@ -32,7 +33,6 @@ function Icon({ name, className = 'h-5 w-5' }) {
   );
 }
 
-// Shell dipasang sekali di layout: tablet memakai rail ikon, desktop menampilkan sidebar berlabel, mobile memakai bottom nav.
 export default function Shell({ me, links = [], admin = false, children }) {
   const path = usePathname() || '';
   const logout = useLogout();
@@ -44,22 +44,22 @@ export default function Shell({ me, links = [], admin = false, children }) {
     <div className="app-bg">
       <div className="app-frame">
         {/* Tablet (rail ikon) & Desktop (sidebar berlabel) */}
-        <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col justify-between self-start border-r border-white/10 bg-frame px-3 py-5 text-white md:flex lg:w-[236px] lg:px-4">
+        <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col justify-between self-start border-r border-white/10 bg-frame px-3 py-5 text-white md:flex lg:w-[240px] lg:px-4">
           <div className="space-y-6">
             <Link
               href="/"
               aria-label="Beranda OneShoot ASN"
-              className="flex items-center gap-3 rounded-xl px-1.5 py-1 focus-visible:!outline-amberSoft lg:px-2"
+              className="flex items-center gap-2.5 rounded-xl px-1 py-1 focus-visible:!outline-gold lg:px-2"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cobalt text-sm font-bold tracking-wide text-white">
-                OS
+              <img src="/logo.png" alt="Logo OneShoot ASN" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-contain" />
+              <span className="hidden font-display text-lg font-bold tracking-tight text-white lg:block">
+                OneShoot <span className="text-gold">ASN</span>
               </span>
-              <span className="hidden font-serif text-lg font-medium tracking-tight text-white lg:block">OneShoot ASN</span>
             </Link>
 
             <div>
               <p className="mb-2 hidden px-2.5 text-xs font-medium text-slate-300 lg:block">
-                {admin ? 'Panel admin' : 'Menu belajar'}
+                {admin ? 'Panel admin' : 'Ruang belajar'}
               </p>
               <nav aria-label="Navigasi utama" className="space-y-1">
                 {nav.map((l) => {
@@ -71,8 +71,8 @@ export default function Shell({ me, links = [], admin = false, children }) {
                       aria-label={l.label}
                       aria-current={active ? 'page' : undefined}
                       title={l.label}
-                      className={`group relative flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm transition focus-visible:!outline-amberSoft lg:justify-start ${
-                        active ? 'bg-white font-semibold text-ink' : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                      className={`group relative flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm transition focus-visible:!outline-gold lg:justify-start ${
+                        active ? 'bg-gold font-bold text-frame' : 'text-slate-200 hover:bg-white/10 hover:text-white'
                       }`}
                     >
                       <Icon name={l.href} className="h-5 w-5 shrink-0" />
@@ -91,7 +91,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
             type="button"
             aria-label="Keluar dari akun"
             onClick={logout}
-            className="flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:!outline-amberSoft lg:justify-start"
+            className="flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:!outline-gold lg:justify-start"
           >
             <Icon name="logout" className="h-5 w-5 shrink-0" />
             <span className="hidden lg:block">Keluar</span>
@@ -99,14 +99,11 @@ export default function Shell({ me, links = [], admin = false, children }) {
         </aside>
 
         <div className="app-panel">
-          <header className="sticky top-0 z-10 border-b border-rule bg-paper/95 backdrop-blur-sm">
-            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
-              <Link href="/" className="flex items-center gap-2.5 md:hidden">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
-                <span className="font-serif text-xl font-medium tracking-tight text-ink">OneShoot ASN</span>
-              </Link>
-              <div className="hidden text-sm text-muted md:block">
-                {admin ? 'Pengelolaan paket, pesanan, dan soal SKD' : 'Ruang belajar & simulasi SKD CPNS'}
+          <header className="sticky top-0 z-10 border-b border-rule bg-paper/95">
+            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+              <BrandMark compact className="md:hidden" />
+              <div className="hidden text-sm font-medium text-muted md:block">
+                {admin ? 'Pengelolaan paket, pesanan QRIS, dan bank soal' : 'Simulasi CAT & latihan SKD CPNS'}
               </div>
 
               {!me && <Sk className="h-10 w-10 !rounded-full sm:w-44" />}
@@ -115,13 +112,13 @@ export default function Shell({ me, links = [], admin = false, children }) {
                   <Link
                     href={student ? '/profil' : '/admin'}
                     aria-label="Buka profil"
-                    className="flex min-h-11 items-center gap-2.5 rounded-full border border-rule bg-white py-1 pl-1.5 pr-3.5 transition hover:border-edge sm:min-h-10"
+                    className="flex min-h-11 items-center gap-2.5 rounded-full border border-rule bg-white py-1 pl-1.5 pr-3.5 transition hover:border-frame sm:min-h-10"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-sm font-semibold text-cobalt">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-frame">
                       {(me.profile.full_name || '?').trim().charAt(0).toUpperCase()}
                     </span>
                     <span className="hidden min-w-0 leading-tight sm:block">
-                      <span className="block max-w-[11rem] truncate text-sm font-medium text-ink">{me.profile.full_name}</span>
+                      <span className="block max-w-[11rem] truncate text-sm font-semibold text-ink">{me.profile.full_name}</span>
                       <span className="block max-w-[11rem] truncate text-xs text-muted">
                         {me.profile.role === 'admin' ? 'Admin' : me.profile.instansi_name ? me.profile.instansi_name : 'Peserta'}
                       </span>
@@ -131,7 +128,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
                     type="button"
                     onClick={logout}
                     aria-label="Keluar dari akun"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink transition hover:border-edge md:hidden"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink transition hover:border-frame md:hidden"
                   >
                     <Icon name="logout" className="h-5 w-5" />
                   </button>
@@ -139,7 +136,6 @@ export default function Shell({ me, links = [], admin = false, children }) {
               )}
             </div>
 
-            {/* Admin di ponsel: menu navigasi horizontal */}
             {!student && nav.length > 0 && (
               <div className="flex gap-2 overflow-x-auto border-t border-rule px-4 py-2.5 md:hidden">
                 {nav.map((l) => (
@@ -147,7 +143,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
                     key={l.href}
                     href={l.href}
                     aria-current={on(l.href) ? 'page' : undefined}
-                    className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-sm font-medium ${
+                    className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-sm font-semibold ${
                       on(l.href) ? 'border-frame bg-frame text-white' : 'border-edge bg-white text-ink'
                     }`}
                   >
@@ -164,7 +160,6 @@ export default function Shell({ me, links = [], admin = false, children }) {
         </div>
       </div>
 
-      {/* Peserta di ponsel: bottom tab bar */}
       {student && (
         <nav aria-label="Menu utama ponsel" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 gap-1 border-t border-white/15 bg-frame px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden">
           {STUDENT.map((l) => {
@@ -175,7 +170,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
                 href={l.href}
                 aria-current={active ? 'page' : undefined}
                 className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-xs font-medium ${
-                  active ? 'bg-white font-semibold text-ink' : 'text-slate-200'
+                  active ? 'bg-gold font-bold text-frame' : 'text-slate-200'
                 }`}
               >
                 <Icon name={l.href} className="h-5 w-5" />

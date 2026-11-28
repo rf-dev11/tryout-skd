@@ -136,11 +136,11 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       <div className="auth-wrap">
         <div className="w-full max-w-xl">
           <div className="sheet sm:!p-8">
-            <div className="flex items-center gap-2 border-b border-rule pb-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
-              <span className="font-serif text-lg font-medium text-ink">OneShoot ASN</span>
+            <div className="flex items-center gap-2.5 border-b border-rule pb-4">
+              <img src="/logo.png" alt="Logo OneShoot ASN" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
+              <span className="font-display text-xl font-bold text-ink">OneShoot <span className="text-brand">ASN</span></span>
             </div>
-            <h1 className="mt-5 font-serif text-3xl font-medium tracking-tight text-ink">
+            <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-ink">
               {info?.title || (me ? 'Tryout SKD' : '…')}{latihan && `, latihan ${subtes}`}
             </h1>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
@@ -197,7 +197,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
                   key={x.id}
                   type="button"
                   onClick={() => pilih(n)}
-                  className={`tnum h-11 w-11 rounded-lg border text-sm font-medium ${cell(x)} ${n === i ? 'ring-2 ring-cobalt ring-offset-2' : ''}`}
+                  className={`tnum h-11 w-11 rounded-lg border text-sm font-medium ${cell(x)} ${n === i ? 'ring-2 ring-brand ring-offset-2' : ''}`}
                 >
                   {n + 1}
                 </button>
@@ -234,7 +234,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
             </p>
           </div>
           {!latihan && (
-            <div className={`tnum rounded-lg border px-3 py-1 text-base font-bold sm:px-3.5 sm:text-lg ${left < 300 ? 'border-crimsonEdge bg-crimson text-white' : 'border-amberEdge bg-amberSoft text-amber'}`}>
+            <div className={`tnum rounded-lg border px-3 py-1 text-base font-bold sm:px-3.5 sm:text-lg ${left < 300 ? 'border-crimsonEdge bg-crimson text-white' : 'border-gold bg-gold text-frame'}`}>
               {fmt(left)}
             </div>
           )}
@@ -350,7 +350,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-rule pb-3">
-              <p className="font-serif text-xl font-medium text-ink">Daftar soal</p>
+              <p className="font-display text-xl font-bold text-ink">Daftar soal</p>
               <button type="button" ref={sheetCloseRef} className="btn-o !px-3" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>Tutup</button>
             </div>
             {daftarSoal((n) => { setI(n); setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); })}

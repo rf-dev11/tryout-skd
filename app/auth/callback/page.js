@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { clearMe, loadMe } from '@/lib/useMe';
+import BrandMark from '@/components/BrandMark';
 
 function readNext() {
   try {
@@ -81,16 +82,15 @@ export default function AuthCallback() {
     <div className="auth-wrap">
       <div className="auth-frame">
         <div className="auth-panel">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
-            <span className="font-serif text-xl font-medium tracking-tight text-ink">OneShoot ASN</span>
-          </Link>
-          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">
+          <div className="border-b border-rule pb-4">
+            <BrandMark compact />
+          </div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
             {error ? 'Login belum berhasil' : 'Menyiapkan akunmu…'}
           </h1>
           {error ? (
             <>
-              <p className="rounded-xl border border-crimsonEdge bg-crimsonSoft p-3.5 text-sm text-crimson">{error}</p>
+              <p className="rounded-xl border border-crimsonEdge bg-crimsonSoft p-3.5 text-sm font-medium text-crimson">{error}</p>
               <Link href="/login" className="btn w-full">Kembali ke halaman masuk</Link>
             </>
           ) : (

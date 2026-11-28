@@ -33,7 +33,7 @@ html { scroll-behavior: smooth; }
   input:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #1e40af;
+    outline: 2px solid #c23b0a;
     outline-offset: 2px;
   }
 }
@@ -41,23 +41,22 @@ html { scroll-behavior: smooth; }
 /* Mobile first: tombol dan kolom isian minimal 44px agar mudah disentuh,
    huruf isian 16px agar iOS tidak memperbesar layar saat mengetik. */
 @layer components {
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-cobalt bg-cobalt px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1e3a8a] active:scale-[0.99] disabled:opacity-45 sm:min-h-10; }
-  .btn-o { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-edge bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-ink hover:bg-subtle active:scale-[0.99] disabled:opacity-45 sm:min-h-10; }
-  .btn-ink { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-frame bg-frame px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink active:scale-[0.99] disabled:opacity-45 sm:min-h-10; }
-  .input { @apply min-h-11 w-full rounded-lg border border-edge bg-white px-3.5 py-2 text-base text-ink outline-none placeholder:text-muted focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 sm:min-h-10 sm:text-sm; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-frame bg-brand px-4 py-2 text-sm font-semibold text-white shadow-[3px_3px_0_0_#0f1e33] transition hover:-translate-y-0.5 hover:bg-[#a33007] active:translate-y-0 active:shadow-none disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none sm:min-h-10; }
+  .btn-o { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-frame bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:bg-subtle active:scale-[0.99] disabled:opacity-45 sm:min-h-10; }
+  .btn-ink { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-frame bg-frame px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink active:scale-[0.99] disabled:opacity-45 sm:min-h-10; }
+  .input { @apply min-h-11 w-full rounded-xl border border-edge bg-white px-3.5 py-2 text-base text-ink outline-none placeholder:text-muted focus:border-frame focus:ring-2 focus:ring-brand/25 sm:min-h-10 sm:text-sm; }
   .card { @apply rounded-2xl border border-rule bg-white p-4 sm:p-6; }
-  .sheet { @apply rounded-2xl border border-ink/20 bg-white p-5 shadow-[0_18px_40px_-18px_rgba(23,32,51,0.2)] sm:p-6; }
-  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
-  .chip { @apply inline-flex items-center rounded-md border border-rule bg-subtle px-2.5 py-0.5 text-xs font-medium text-ink; }
+  .sheet { @apply rounded-2xl border-2 border-frame bg-white p-5 shadow-[5px_5px_0_0_#0f1e33] sm:p-6; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .chip { @apply inline-flex items-center rounded-md border border-rule bg-subtle px-2.5 py-0.5 text-xs font-semibold text-ink; }
   .tnum { font-variant-numeric: tabular-nums; }
 
-  /* Tata letak aplikasi */
   .app-bg { @apply min-h-screen bg-paper; }
   .app-frame { @apply flex min-h-screen w-full; }
   .app-panel { @apply min-w-0 flex-1 bg-paper; }
   .auth-wrap { @apply flex min-h-screen items-center justify-center bg-paper p-4; }
   .auth-frame { @apply w-full max-w-md; }
-  .auth-panel { @apply space-y-5 rounded-2xl border border-rule bg-white p-6 shadow-[0_18px_40px_-18px_rgba(23,32,51,0.16)] sm:p-8; }
+  .auth-panel { @apply space-y-5 rounded-2xl border-2 border-frame bg-white p-6 shadow-[6px_6px_0_0_#0f1e33] sm:p-8; }
 }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: none; } }

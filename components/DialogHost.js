@@ -135,7 +135,7 @@ export default function DialogHost() {
             <span className={`flex h-10 w-10 items-center justify-center rounded-lg border ${o.danger ? 'border-crimsonEdge bg-crimsonSoft text-crimson' : isPrompt ? 'border-edge bg-subtle text-ink' : 'border-amberEdge bg-amberSoft text-amber'}`}>
               <Glyph className="h-5 w-5">{isPrompt ? <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /> : <path d="M12 8v5M12 16.5v.01" />}</Glyph>
             </span>
-            <h2 id="dialog-title" className="mt-4 font-serif text-2xl font-medium text-ink">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
+            <h2 id="dialog-title" className="mt-4 font-display text-2xl font-bold text-ink">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
             <p id="dialog-desc" className="mt-1.5 whitespace-pre-wrap text-sm text-muted">{modal.message}</p>
             {isPrompt && (
               <input autoFocus className="input mt-4" value={text} placeholder={o.placeholder || ''} onChange={(e) => setText(e.target.value)} />

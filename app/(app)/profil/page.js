@@ -85,10 +85,10 @@ export default function Profil() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Profil</h1>
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Profil</h1>
       <div className={`mt-5 grid items-start gap-5 ${showPasswordCard ? 'lg:grid-cols-2' : 'max-w-xl'}`}>
         <form onSubmit={save} className="card space-y-4">
-          <h2 className="font-serif text-xl font-medium text-ink">Data diri</h2>
+          <h2 className="font-display text-xl font-bold text-ink">Data diri</h2>
           <div>
             <label className="label" htmlFor="profil-email">Email login</label>
             <input id="profil-email" className="input !bg-subtle" disabled value={me.profile.email || ''} />
@@ -112,7 +112,7 @@ export default function Profil() {
 
         {showPasswordCard && (
           <form onSubmit={gantiPw} className="card space-y-4">
-            <h2 className="font-serif text-xl font-medium text-ink">Ganti password</h2>
+            <h2 className="font-display text-xl font-bold text-ink">Ganti password</h2>
             <div>
               <label className="label" htmlFor="pw-lama">Password lama</label>
               <input id="pw-lama" className="input" type={show ? 'text' : 'password'} autoComplete="current-password" required value={pw.lama} onChange={(e) => setPw({ ...pw, lama: e.target.value })} />
@@ -126,7 +126,7 @@ export default function Profil() {
               <input id="pw-ulang" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.ulang} onChange={(e) => setPw({ ...pw, ulang: e.target.value })} />
             </div>
             <label className="flex min-h-10 items-center gap-2 text-sm text-ink">
-              <input type="checkbox" className="h-4 w-4 accent-cobalt" checked={show} onChange={(e) => setShow(e.target.checked)} />
+              <input type="checkbox" className="h-4 w-4 accent-brand" checked={show} onChange={(e) => setShow(e.target.checked)} />
               Tampilkan password
             </label>
             <button className="btn" disabled={busyPw}>{busyPw ? 'Memeriksa…' : 'Ganti password'}</button>

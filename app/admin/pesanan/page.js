@@ -58,7 +58,7 @@ export default function AdminPesanan() {
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-serif text-2xl font-medium text-ink">Pesanan paket</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">Pesanan paket</h1>
             <p className="mt-1 text-sm text-muted">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
           </div>
           <button type="button" className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>Muat ulang</button>
@@ -100,7 +100,7 @@ export default function AdminPesanan() {
                 {o.proof_signed_url ? (
                   <a href={o.proof_signed_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-rule bg-paper">
                     <img src={o.proof_signed_url} alt="Bukti bayar" width={180} height={240} className="aspect-[3/4] w-full object-contain" />
-                    <span className="block border-t border-rule py-1.5 text-center text-xs font-semibold text-cobalt">Buka ukuran penuh</span>
+                    <span className="block border-t border-rule py-1.5 text-center text-xs font-semibold text-brand">Buka ukuran penuh</span>
                   </a>
                 ) : (
                   <div className="flex aspect-[3/4] items-center justify-center rounded-xl border border-dashed border-edge text-xs text-muted">
@@ -113,13 +113,13 @@ export default function AdminPesanan() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-serif text-xl font-medium text-ink">{o.classes?.title || 'Paket'}</h2>
+                      <h2 className="font-display text-xl font-bold text-ink">{o.classes?.title || 'Paket'}</h2>
                       {o.classes && <span className="chip">{paketLabel(o.classes)}</span>}
                     </div>
                     <span className={`rounded-md border px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
                   </div>
 
-                  <p className="tnum text-lg font-bold text-cobalt">{rupiah(o.amount)}</p>
+                  <p className="tnum text-lg font-bold text-brand">{rupiah(o.amount)}</p>
                   <div className="space-y-0.5 text-sm text-ink">
                     <p><span className="font-medium text-muted">Pembeli:</span> {o.profiles?.full_name || '-'} ({o.profiles?.email || '-'})</p>
                     <p><span className="font-medium text-muted">Dikirim:</span> {tgl(o.created_at)}</p>

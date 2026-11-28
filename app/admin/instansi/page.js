@@ -28,14 +28,14 @@ export default function AdminInstansi() {
     <div className="space-y-6">
       <section className="card">
         <h2 className="text-xl font-medium">Tambah instansi</h2>
-        <p className="mt-1 text-sm text-ink/60">Satu instansi per baris. Daftar ini yang muncul di profil peserta dan filter ranking.</p>
+        <p className="mt-1 text-sm text-ink/75">Satu instansi per baris. Daftar ini yang muncul di profil peserta dan filter ranking.</p>
         <textarea className="input mt-3 min-h-28" placeholder={'Kementerian Keuangan\nKementerian Hukum\nPemerintah Kabupaten Pidie Jaya'} value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn mt-3" disabled={!text.trim()} onClick={tambah}>Tambah</button>
       </section>
 
       <section className="card">
         <h2 className="text-xl font-medium">Daftar instansi ({list.length})</h2>
-        {list.length === 0 && <p className="mt-2 text-sm text-ink/60">Belum ada instansi.</p>}
+        {list.length === 0 && <p className="mt-2 text-sm text-ink/75">Belum ada instansi.</p>}
         <div className="mt-2 divide-y divide-ink/10 border-t border-ink/15">
           {list.map((i) => (
             <div key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">

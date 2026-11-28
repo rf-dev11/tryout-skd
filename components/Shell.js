@@ -48,21 +48,21 @@ export default function Shell({ me, links = [], admin = false, children }) {
         {/* Desktop: bilah ikon di sisi kiri */}
         <aside className="sticky top-0 hidden h-screen w-[84px] shrink-0 flex-col items-center justify-between self-start bg-frame py-5 md:flex">
           <div className="flex flex-col items-center gap-3">
-            <Link href="/" aria-label="Beranda" className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-flame text-sm font-bold tracking-wide text-white">OS</Link>
+            <Link href="/" aria-label="Beranda" className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-flame text-sm font-bold tracking-wide text-white focus-visible:!outline-sun">OS</Link>
             {nav.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-label={l.label}
                 title={l.label}
-                className={`group relative flex h-12 w-12 items-center justify-center rounded-2xl transition ${on(l.href) ? 'bg-sun text-ink' : 'text-white/80 hover:bg-white/10'}`}
+                className={`group relative flex h-12 w-12 items-center justify-center rounded-2xl transition focus-visible:!outline-sun ${on(l.href) ? 'bg-sun text-ink' : 'text-white/80 hover:bg-white/10'}`}
               >
                 <Icon name={l.href} />
-                <span className="pointer-events-none absolute left-full z-30 ml-3 hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs text-white group-hover:block">{l.label}</span>
+                <span className="pointer-events-none absolute left-full z-30 ml-3 hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs text-white group-hover:block group-focus-visible:block">{l.label}</span>
               </Link>
             ))}
           </div>
-          <button aria-label="Keluar" title="Keluar" onClick={logout} className="flex h-12 w-12 items-center justify-center rounded-2xl text-white/80 transition hover:bg-white/10">
+          <button aria-label="Keluar" title="Keluar" onClick={logout} className="flex h-12 w-12 items-center justify-center rounded-2xl text-white/80 transition hover:bg-white/10 focus-visible:!outline-sun">
             <Icon name="logout" />
           </button>
         </aside>
@@ -72,7 +72,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
           <header className="px-5 pt-5 sm:px-8 sm:pt-7">
             <div className="flex items-center justify-between gap-3">
               <Link href="/" className="flex items-baseline gap-2">
-                <span className="hidden text-sm text-ink/60 sm:inline">Selamat datang di</span>
+                <span className="hidden text-sm text-ink/75 sm:inline">Selamat datang di</span>
                 <span className="text-2xl font-medium tracking-tight text-flame">OneShoot ASN</span>
               </Link>
               {!me && <Sk className="h-11 w-11 !rounded-full sm:w-44" />}
@@ -84,7 +84,7 @@ export default function Shell({ me, links = [], admin = false, children }) {
                     </span>
                     <span className="hidden min-w-0 leading-tight sm:block">
                       <span className="block max-w-[10rem] truncate text-sm font-medium">{me.profile.full_name}</span>
-                      <span className="block max-w-[10rem] truncate text-xs text-ink/60">{me.profile.role === 'admin' ? 'Admin' : me.profile.instansi_name ? `Tujuan ${me.profile.instansi_name}` : 'Peserta'}</span>
+                      <span className="block max-w-[10rem] truncate text-xs text-ink/75">{me.profile.role === 'admin' ? 'Admin' : me.profile.instansi_name ? `Tujuan ${me.profile.instansi_name}` : 'Peserta'}</span>
                     </span>
                   </Link>
                   <button onClick={logout} aria-label="Keluar" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink bg-white transition hover:bg-ink/5 md:hidden">

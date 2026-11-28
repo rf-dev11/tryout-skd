@@ -37,7 +37,7 @@ export default function LupaPassword() {
             </div>
             {error && <p className="rounded-xl border border-ink bg-sun p-3 text-sm">{error}</p>}
             <button className="btn w-full" disabled={busy}>{busy ? 'Mengirim…' : 'Kirim tautan reset'}</button>
-            <p className="text-xs text-ink/60">Email tidak aktif? Minta admin mengganti passwordmu lewat WhatsApp.</p>
+            <p className="text-xs text-ink/75">Email tidak aktif? Minta admin mengganti passwordmu lewat WhatsApp.</p>
           </>
         )}
         <Link href="/login" className="block text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke halaman masuk</Link>

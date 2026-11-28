@@ -187,7 +187,7 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
           <h3 className="text-xl font-medium">Pembayaran paket {pick.title}</h3>
           <div className="mt-4 grid gap-6 lg:grid-cols-[220px_1fr]">
             <div>
-              <img src="/qris.png" alt="QRIS pembayaran" className="w-full max-w-[220px] rounded-2xl bg-white p-2" />
+              <img src="/qris.png" alt="QRIS pembayaran" width={220} height={220} className="aspect-square w-full max-w-[220px] rounded-2xl bg-white object-contain p-2" />
               <p className="mt-2 text-sm text-white/80">Total bayar: <strong className="text-sun">{rupiah(pick.price)}</strong></p>
             </div>
             <div className="space-y-4">
@@ -213,7 +213,7 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
                   {file && <span className="max-w-xs truncate text-xs text-white/80">{file.name}</span>}
                 </div>
                 {preview && (
-                  <img src={preview} alt="Pratinjau bukti bayar" className="mt-3 max-h-52 rounded-2xl border border-white/30 bg-white object-contain" />
+                  <img src={preview} alt="Pratinjau bukti bayar" width={320} height={208} className="mt-3 h-auto max-h-52 w-auto rounded-2xl border border-white/30 bg-white object-contain" />
                 )}
               </div>
 

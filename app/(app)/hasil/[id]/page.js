@@ -69,10 +69,10 @@ export default function Hasil() {
     return q.category === 'TKP' ? 'sebagian' : 'salah';
   };
   const CELL = {
-    benar: 'border-green-600 bg-green-200',
-    salah: 'border-red-600 bg-red-200',
-    sebagian: 'border-ink bg-sun',
-    kosong: 'border-ink/30 bg-white text-ink/60',
+    benar: 'border-ink bg-sky text-ink',
+    salah: 'border-flame bg-flame/15 text-ink',
+    sebagian: 'border-ink bg-sun text-ink',
+    kosong: 'border-ink/30 bg-white text-ink/75',
   };
   const LABEL = { benar: 'Benar', salah: 'Salah', sebagian: 'Poin sebagian', kosong: 'Tidak dijawab' };
   const jumlah = { benar: 0, salah: 0, sebagian: 0, kosong: 0 };
@@ -106,7 +106,7 @@ export default function Hasil() {
                 <div key={k} className={`rounded-3xl border border-ink p-3 sm:p-4 ${['bg-sun', 'bg-lilac', 'bg-sky'][n]}`}>
                   <p className="text-sm font-medium">{k}</p>
                   <p className="text-2xl font-medium sm:text-4xl">{skor[k]}</p>
-                  <p className="text-xs text-ink/65">Ambang batas {v.ambang} dari maks. {v.jumlah * 5}</p>
+                  <p className="text-xs text-ink/75">Ambang batas {v.ambang} dari maks. {v.jumlah * 5}</p>
                   <p className={`mt-2 inline-block rounded-lg border border-ink px-2 py-0.5 text-xs font-medium ${ok ? 'bg-ink text-white' : 'bg-white'}`}>
                     {ok ? 'Memenuhi' : 'Belum memenuhi'}
                   </p>
@@ -129,7 +129,7 @@ export default function Hasil() {
             {topik.map((t) => (
               <div key={`${t.category}${t.topic}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                  <span className="font-medium">{t.topic} <span className="font-normal text-ink/60">({t.category})</span></span>
+                  <span className="font-medium">{t.topic} <span className="font-normal text-ink/75">({t.category})</span></span>
                   <span>
                     {t.category === 'TKP' ? `${t.got} dari ${t.max} poin` : `${t.tepat} dari ${t.n} tepat`}, <b>{t.pct}%</b>
                   </span>
@@ -140,12 +140,12 @@ export default function Hasil() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink/60">Hanya soal yang diberi topik oleh admin yang masuk analisis.</p>
+          <p className="mt-3 text-xs text-ink/75">Hanya soal yang diberi topik oleh admin yang masuk analisis.</p>
         </section>
       )}
 
       <h2 className="mt-10 text-2xl font-medium tracking-tight">Pembahasan</h2>
-      <p className="mt-1 text-sm text-ink/60">Pilih nomor soal untuk melihat jawabanmu, kunci, dan penjelasannya satu per satu.</p>
+      <p className="mt-1 text-sm text-ink/75">Pilih nomor soal untuk melihat jawabanmu, kunci, dan penjelasannya satu per satu.</p>
 
       {cur && (
         <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -184,7 +184,7 @@ export default function Hasil() {
 
           <article ref={qRef} className="card order-2 scroll-mt-6 lg:order-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-ink/60">{cur.category}{cur.topic && `, ${cur.topic}`}, soal {curN + 1} dari {questions.length}</p>
+              <p className="text-sm text-ink/75">{cur.category}{cur.topic && `, ${cur.topic}`}, soal {curN + 1} dari {questions.length}</p>
               <span className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${CELL[status(cur)]}`}>{LABEL[status(cur)]}</span>
             </div>
             {cur.body && <p className="mt-3 whitespace-pre-wrap">{cur.body}</p>}
@@ -195,7 +195,7 @@ export default function Hasil() {
                 const tkp = cur.category === 'TKP';
                 const kunci = o.points === maxOf(cur) && maxOf(cur) > 0;
                 const jawab = answers[cur.id] === o.id;
-                const tone = kunci ? 'border-green-600 bg-green-200' : jawab ? (tkp ? 'border-ink bg-sun' : 'border-red-600 bg-red-200') : 'border-ink/30 bg-white';
+                const tone = kunci ? 'border-ink bg-sky' : jawab ? (tkp ? 'border-ink bg-sun' : 'border-flame bg-flame/15') : 'border-ink/30 bg-white';
                 const tag = [];
                 if (jawab) tag.push(kunci ? 'Jawabanmu, benar' : tkp ? 'Jawabanmu' : 'Jawabanmu, salah');
                 else if (kunci) tag.push(tkp ? 'Poin tertinggi' : 'Kunci jawaban');

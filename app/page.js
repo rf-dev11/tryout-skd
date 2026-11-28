@@ -69,7 +69,7 @@ function LayarCAT() {
           <div className="rounded-xl bg-sun px-3 py-1 font-mono text-lg font-bold text-ink">01:39:42</div>
         </div>
         <div className="p-4 sm:p-5">
-          <p className="text-xs text-ink/60">Tes Intelegensia Umum, soal 12 dari 110</p>
+          <p className="text-xs text-ink/75">Tes Intelegensia Umum, soal 12 dari 110</p>
           <p className="mt-2 font-medium leading-snug">
             Tiga pekerja menyelesaikan sebuah proyek dalam 12 hari. Berapa hari yang dibutuhkan empat pekerja dengan kecepatan yang sama?
           </p>
@@ -199,17 +199,25 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Cara beli: urutan langkah yang nyata */}
+        {/* Cara beli: alur nyata login Google, bayar QRIS, verifikasi */}
         <section id="cara-beli" className="scroll-mt-4 border-y border-ink bg-sun py-14 sm:py-16">
-          <div className="mx-auto max-w-6xl px-5 sm:px-7">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tiga langkah sampai bisa mengerjakan</h2>
-            <ol className="mt-8 grid gap-4 md:grid-cols-3">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-7 lg:grid-cols-[0.95fr_1.05fr]">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Dari daftar Google sampai siap ujian</h2>
+              <p className="mt-3 max-w-md text-ink/80">
+                Tidak perlu menunggu dibuatkan akun secara manual. Masuk dengan Google, pilih paket yang kamu butuhkan, dan unggah bukti QRIS langsung di halaman pembelian.
+              </p>
+              <a href="#paket" className="btn mt-6">Pilih paket sekarang</a>
+            </div>
+            <ol className="divide-y divide-ink/15 overflow-hidden rounded-3xl border border-ink bg-white shadow-[4px_4px_0_0_#1c1c1c]">
               {LANGKAH.map((l, n) => (
-                <li key={l.judul} className="flex gap-4 rounded-3xl border border-ink bg-white p-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink bg-flame text-lg font-semibold text-white">{n + 1}</span>
+                <li key={l.judul} className="flex items-start gap-4 p-5">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink bg-paper font-mono text-sm font-semibold">
+                    0{n + 1}
+                  </span>
                   <div>
-                    <h3 className="text-lg font-medium leading-snug">{l.judul}</h3>
-                    <p className="mt-1 text-sm text-ink/70">{l.isi}</p>
+                    <h3 className="text-base font-semibold leading-snug">{l.judul}</h3>
+                    <p className="mt-1 text-sm text-ink/75">{l.isi}</p>
                   </div>
                 </li>
               ))}
@@ -250,9 +258,11 @@ export default function Home() {
       <footer className="border-t border-ink/15">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-sm sm:px-7">
           <span className="font-medium text-flame">OneShoot ASN</span>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-ink/70">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-ink/75">
             <Link href="/login" className="hover:text-ink">Masuk</Link>
             <Link href="/lupa-password" className="hover:text-ink">Lupa password</Link>
+            <Link href="/syarat-ketentuan" className="hover:text-ink">Syarat &amp; Ketentuan</Link>
+            <Link href="/kebijakan-privasi" className="hover:text-ink">Kebijakan Privasi</Link>
             {WA_ADMIN && <a href={`https://wa.me/${WA_ADMIN}`} target="_blank" rel="noreferrer" className="hover:text-ink">Hubungi admin lewat WhatsApp</a>}
           </div>
         </div>

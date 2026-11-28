@@ -59,7 +59,7 @@ export default function AdminPesanan() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-medium">Pesanan paket</h2>
-            <p className="mt-1 text-sm text-ink/60">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
+            <p className="mt-1 text-sm text-ink/75">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
           </div>
           <button className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>Muat ulang</button>
         </div>
@@ -84,7 +84,7 @@ export default function AdminPesanan() {
 
       {orders === null && [0, 1].map((i) => <Sk key={i} className="h-44 !rounded-3xl" />)}
       {orders !== null && shown.length === 0 && (
-        <p className="card text-sm text-ink/60">
+        <p className="card text-sm text-ink/75">
           {filter === 'pending' ? 'Belum ada pesanan baru yang menunggu verifikasi.' : 'Belum ada data pesanan pada kategori ini.'}
         </p>
       )}
@@ -98,11 +98,11 @@ export default function AdminPesanan() {
               <div>
                 {o.proof_signed_url ? (
                   <a href={o.proof_signed_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-ink bg-paper">
-                    <img src={o.proof_signed_url} alt="Bukti bayar" className="aspect-[3/4] w-full object-contain" />
+                    <img src={o.proof_signed_url} alt="Bukti bayar" width={180} height={240} className="aspect-[3/4] w-full object-contain" />
                     <span className="block border-t border-ink/15 py-1.5 text-center text-xs font-medium text-flame">Buka ukuran penuh</span>
                   </a>
                 ) : (
-                  <div className="flex aspect-[3/4] items-center justify-center rounded-2xl border border-dashed border-ink/30 text-xs text-ink/50">
+                  <div className="flex aspect-[3/4] items-center justify-center rounded-2xl border border-dashed border-ink/30 text-xs text-ink/75">
                     Tidak ada gambar
                   </div>
                 )}

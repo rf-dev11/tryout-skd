@@ -48,7 +48,7 @@ export default function AdminBacaan() {
       <div>
         <Link href="/admin" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke paket</Link>
         <h1 className="mt-1 text-3xl font-medium tracking-tight">{paket?.title || 'Bacaan'}</h1>
-        <p className="mt-1 text-sm text-ink/60">Isi bacaan berupa teks, gambar, dan tautan ke berkas (misalnya PDF di Google Drive).</p>
+        <p className="mt-1 text-sm text-ink/75">Isi bacaan berupa teks, gambar, dan tautan ke berkas (misalnya PDF di Google Drive).</p>
       </div>
 
       <form onSubmit={save} className="card space-y-4">
@@ -75,13 +75,13 @@ export default function AdminBacaan() {
       <section className="card">
         <h2 className="text-xl font-medium">Daftar bacaan ({list?.length ?? 0})</h2>
         {list === null && <Sk className="mt-3 h-16" />}
-        {list?.length === 0 && <p className="mt-2 text-sm text-ink/60">Belum ada bacaan.</p>}
+        {list?.length === 0 && <p className="mt-2 text-sm text-ink/75">Belum ada bacaan.</p>}
         <div className="mt-2 divide-y divide-ink/10 border-t border-ink/15">
           {list?.map((m) => (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{m.title}</p>
-                <p className="text-ink/60">{m.is_published ? 'Terbit' : 'Draf'}{m.link_url ? ', ada tautan berkas' : ''}{m.image_url ? ', ada gambar' : ''}</p>
+                <p className="text-ink/75">{m.is_published ? 'Terbit' : 'Draf'}{m.link_url ? ', ada tautan berkas' : ''}{m.image_url ? ', ada gambar' : ''}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button

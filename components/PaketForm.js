@@ -61,7 +61,7 @@ export default function PaketForm({ initial, onSave, onCancel, submitText = 'Sim
               <select id={`${uid}-jenis`} className="input" value={f.package_type} onChange={(e) => set('package_type', e.target.value)}>
                 {Object.entries(PAKET).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
-              <p className="mt-1 text-xs text-ink/60">{PAKET[f.package_type].ringkas}.</p>
+              <p className="mt-1 text-xs text-ink/75">{PAKET[f.package_type].ringkas}.</p>
             </div>
             {f.package_type === 'topik' && (
               <div>
@@ -69,7 +69,7 @@ export default function PaketForm({ initial, onSave, onCancel, submitText = 'Sim
                 <select id={`${uid}-sub`} className="input" value={f.topic_subtes} onChange={(e) => set('topic_subtes', e.target.value)}>
                   {Object.entries(SKD.kategori).map(([k, v]) => <option key={k} value={k}>{k}, {v.nama}</option>)}
                 </select>
-                <p className="mt-1 text-xs text-ink/60">Soal di paket ini hanya boleh dari subtes ini.</p>
+                <p className="mt-1 text-xs text-ink/75">Soal di paket ini hanya boleh dari subtes ini.</p>
               </div>
             )}
           </div>
@@ -88,7 +88,7 @@ export default function PaketForm({ initial, onSave, onCancel, submitText = 'Sim
           ) : (
             (price > 0 || original > 0) && (
               <div className="rounded-2xl border border-dashed border-ink/30 px-4 py-3">
-                <p className="mb-1 text-xs text-ink/60">Tampilan harga di beranda</p>
+                <p className="mb-1 text-xs text-ink/75">Tampilan harga di beranda</p>
                 <Price price={price} original={adaDiskon(price, original) ? original : null} />
               </div>
             )

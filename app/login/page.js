@@ -93,7 +93,7 @@ function LoginInner() {
             {googleBusy ? 'Membuka Google…' : 'Lanjutkan dengan Google'}
           </button>
 
-          <div className="flex items-center gap-3 text-xs text-ink/50">
+          <div className="flex items-center gap-3 text-xs text-ink/75">
             <span className="h-px flex-1 bg-ink/15" />
             <span>atau masuk dengan email</span>
             <span className="h-px flex-1 bg-ink/15" />
@@ -113,7 +113,7 @@ function LoginInner() {
             <Link href="/lupa-password" className="block text-sm font-medium text-flame underline-offset-4 hover:underline">Lupa password?</Link>
           </form>
 
-          <p className="text-xs text-ink/60">
+          <p className="text-xs text-ink/75">
             Belum punya akun? Klik <strong>Lanjutkan dengan Google</strong> di atas untuk daftar otomatis, lalu pilih paket yang ingin dibeli.
           </p>
         </div>
@@ -124,7 +124,7 @@ function LoginInner() {
 
 export default function Login() {
   return (
-    <Suspense fallback={<div className="auth-wrap"><div className="auth-frame"><div className="auth-panel"><p className="text-sm text-ink/60">Memuat halaman masuk…</p></div></div></div>}>
+    <Suspense fallback={<div className="auth-wrap"><div className="auth-frame"><div className="auth-panel"><p className="text-sm text-ink/75">Memuat halaman masuk…</p></div></div></div>}>
       <LoginInner />
     </Suspense>
   );

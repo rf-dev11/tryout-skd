@@ -37,25 +37,25 @@ export default function Riwayat() {
   return (
     <>
       <h1 className="text-3xl font-medium tracking-tight">Riwayat nilai</h1>
-      <p className="mt-1 text-sm text-ink/60">Semua tryout dan latihan yang sudah kamu selesaikan. Buka kembali untuk melihat pembahasan.</p>
+      <p className="mt-1 text-sm text-ink/75">Semua tryout dan latihan yang sudah kamu selesaikan. Buka kembali untuk melihat pembahasan.</p>
 
       {list.length === 0 ? (
         <div className="card mt-6">
           <p>Belum ada riwayat.</p>
-          <p className="mt-1 text-sm text-ink/60">Nilai muncul di sini setelah kamu menyelesaikan tryout atau latihan.</p>
+          <p className="mt-1 text-sm text-ink/75">Nilai muncul di sini setelah kamu menyelesaikan tryout atau latihan.</p>
           <Link href="/dashboard" className="btn mt-4">Mulai dari dashboard</Link>
         </div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {[
               ['bg-sun', 'Selesai dikerjakan', list.length],
               ['bg-lilac', 'Nilai tryout tertinggi', terbaik ?? '-'],
               ['bg-sky', 'Nilai tryout terakhir', uji[0]?.score_total ?? '-'],
             ].map(([bg, label, val]) => (
-              <div key={label} className={`rounded-3xl border border-ink p-3 sm:p-4 ${bg}`}>
-                <p className="text-xs sm:text-sm">{label}</p>
-                <p className="mt-1 text-2xl font-medium sm:text-4xl">{val}</p>
+              <div key={label} className={`rounded-3xl border border-ink p-4 ${bg}`}>
+                <p className="text-sm">{label}</p>
+                <p className="mt-1 text-3xl font-medium sm:text-4xl">{val}</p>
               </div>
             ))}
           </div>
@@ -67,7 +67,7 @@ export default function Riwayat() {
           </div>
 
           <ul className="mt-4 space-y-3">
-            {tampil.length === 0 && <li className="text-sm text-ink/60">Belum ada riwayat untuk pilihan ini.</li>}
+            {tampil.length === 0 && <li className="text-sm text-ink/75">Belum ada riwayat untuk pilihan ini.</li>}
             {tampil.map((a) => {
               const skor = { TWK: a.score_twk, TIU: a.score_tiu, TKP: a.score_tkp };
               const kats = (a.kategori || Object.keys(SKD.kategori)).filter((k) => SKD.kategori[k]);
@@ -76,15 +76,15 @@ export default function Riwayat() {
                 <li key={a.id} className="card !p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-ink/60">
+                      <p className="text-xs text-ink/75">
                         {a.mode === 'latihan' ? `Latihan ${a.subtes}` : 'Tryout'}, {tgl(a.finished_at)}
                       </p>
                       <p className="mt-0.5 font-medium leading-snug">{a.title}</p>
-                      {a.paket && <p className="truncate text-sm text-ink/60">{a.paket}</p>}
+                      {a.paket && <p className="truncate text-sm text-ink/75">{a.paket}</p>}
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-3xl font-medium leading-none">{a.score_total}</p>
-                      <p className="mt-1 text-xs text-ink/60">{a.mode === 'latihan' ? 'skor' : 'total'}</p>
+                      <p className="mt-1 text-xs text-ink/75">{a.mode === 'latihan' ? 'skor' : 'total'}</p>
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

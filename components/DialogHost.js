@@ -24,6 +24,8 @@ export default function DialogHost() {
   const queue = useRef([]);
   const current = useRef(null); // kotak yang sedang tampil
   const seq = useRef(0);
+  const formRef = useRef(null);
+  const prevFocus = useRef(null);
 
   const closeToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
@@ -32,6 +34,11 @@ export default function DialogHost() {
     current.current = n;
     setText('');
     setModal(n);
+    if (!n && prevFocus.current && typeof prevFocus.current.focus === 'function') {
+      const target = prevFocus.current;
+      prevFocus.current = null;
+      requestAnimationFrame(() => target.focus());
+    }
   };
   const close = (value) => {
     if (current.current) current.current.resolve(value);
@@ -50,6 +57,7 @@ export default function DialogHost() {
         if (current.current) {
           queue.current.push(e);
         } else {
+          prevFocus.current = document.activeElement;
           current.current = e;
           setModal(e);
         }
@@ -60,7 +68,23 @@ export default function DialogHost() {
   useEffect(() => {
     if (!modal) return;
     const onKey = (ev) => {
-      if (ev.key === 'Escape') close(modal.kind === 'prompt' ? null : false);
+      if (ev.key === 'Escape') {
+        close(modal.kind === 'prompt' ? null : false);
+        return;
+      }
+      if (ev.key === 'Tab' && formRef.current) {
+        const nodes = [...formRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+        if (!nodes.length) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -82,9 +106,9 @@ export default function DialogHost() {
               </span>
               <div className="min-w-0 flex-1 py-0.5">
                 <p className="text-sm font-medium">{tone.label}</p>
-                <p className="mt-0.5 break-words text-sm text-ink/70">{t.message}</p>
+                <p className="mt-0.5 break-words text-sm text-ink/75">{t.message}</p>
               </div>
-              <button onClick={() => closeToast(t.id)} aria-label="Tutup" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/50 transition hover:bg-ink/5 hover:text-ink">
+              <button type="button" onClick={() => closeToast(t.id)} aria-label="Tutup notifikasi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/75 transition hover:bg-ink/5 hover:text-ink">
                 <Glyph className="h-4 w-4"><path d="M6 6l12 12M18 6L6 18" /></Glyph>
               </button>
             </div>
@@ -96,6 +120,11 @@ export default function DialogHost() {
       {modal && (
         <div className="fade-in fixed inset-0 z-[110] flex items-end justify-center bg-ink/50 p-4 sm:items-center" onClick={() => close(isPrompt ? null : false)}>
           <form
+            ref={formRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dialog-title"
+            aria-describedby="dialog-desc"
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();
@@ -108,8 +137,8 @@ export default function DialogHost() {
             <span className={`flex h-11 w-11 items-center justify-center rounded-full border border-ink ${o.danger ? 'bg-flame text-white' : isPrompt ? 'bg-lilac' : 'bg-sun'}`}>
               <Glyph className="h-6 w-6">{isPrompt ? <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /> : <path d="M12 8v5M12 16.5v.01" />}</Glyph>
             </span>
-            <h2 className="mt-4 text-xl font-medium">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
-            <p className="mt-1.5 whitespace-pre-wrap text-sm text-ink/70">{modal.message}</p>
+            <h2 id="dialog-title" className="mt-4 text-xl font-medium">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
+            <p id="dialog-desc" className="mt-1.5 whitespace-pre-wrap text-sm text-ink/75">{modal.message}</p>
             {isPrompt && (
               <input autoFocus className="input mt-4" value={text} placeholder={o.placeholder || ''} onChange={(e) => setText(e.target.value)} />
             )}

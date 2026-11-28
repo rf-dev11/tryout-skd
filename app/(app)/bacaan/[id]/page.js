@@ -29,16 +29,16 @@ export default function Bacaan() {
   return (
     <>
       <Link href="/dashboard" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke dashboard</Link>
-      <p className="mt-3 text-sm text-ink/60">{paket}</p>
+      <p className="mt-3 text-sm text-ink/75">{paket}</p>
       <h1 className="text-3xl font-medium leading-tight tracking-tight">{m.title}</h1>
 
       <article className="card mt-5 max-w-3xl">
-        {m.image_url && <img src={m.image_url} alt="" className="mb-4 max-h-96 max-w-full rounded-2xl border border-ink/20" />}
+        {m.image_url && <img src={m.image_url} alt={m.title} width={800} height={450} className="mb-4 h-auto max-h-96 w-auto max-w-full rounded-2xl border border-ink/20" />}
         {m.body && <div className="whitespace-pre-wrap leading-relaxed">{m.body}</div>}
         {m.link_url && (
           <a href={m.link_url} target="_blank" rel="noreferrer" className="btn mt-5">Buka berkas bacaan</a>
         )}
-        {!m.body && !m.link_url && !m.image_url && <p className="text-sm text-ink/60">Isi bacaan belum ditambahkan.</p>}
+        {!m.body && !m.link_url && !m.image_url && <p className="text-sm text-ink/75">Isi bacaan belum ditambahkan.</p>}
       </article>
 
       {(prev || next) && (

@@ -9,7 +9,7 @@ module.exports = {
         sun: '#ffdb6e',
         lilac: '#d8c0ff',
         sky: '#b6e3ff',
-        flame: '#ff5a2f',
+        flame: '#cc3812',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],

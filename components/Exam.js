@@ -27,6 +27,21 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
   const [busy, setBusy] = useState(false);
   const offset = useRef(0); // selisih jam server dan jam perangkat
   const endsAt = useRef(0);
+  const sheetTriggerRef = useRef(null);
+  const sheetCloseRef = useRef(null);
+
+  useEffect(() => {
+    if (!sheet) return undefined;
+    requestAnimationFrame(() => sheetCloseRef.current?.focus());
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') {
+        setSheet(false);
+        requestAnimationFrame(() => sheetTriggerRef.current?.focus());
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sheet]);
 
   const start = async () => {
     setBusy(true);
@@ -177,7 +192,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
                     <button
                       key={x.id}
                       onClick={() => pilih(n)}
-                      className={`h-11 w-11 rounded-xl border border-ink text-sm lg:h-9 lg:w-9 ${cell(x)} ${n === i ? 'outline outline-2 outline-offset-2 outline-flame' : ''}`}
+                      className={`h-11 w-11 rounded-xl border border-ink text-sm ${cell(x)} ${n === i ? 'outline outline-2 outline-offset-2 outline-flame' : ''}`}
                     >
                       {n + 1}
                     </button>
@@ -237,7 +252,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       <main className="mx-auto grid max-w-6xl gap-4 px-3 py-3 pb-28 sm:px-4 sm:py-4 lg:grid-cols-[1fr_300px] lg:pb-4">
         <section className="card">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-sm text-ink/60">{SKD.kategori[q.category].nama}, soal {i + 1} dari {qs.length}</p>
+            <p className="text-sm text-ink/75">{SKD.kategori[q.category].nama}, soal {i + 1} dari {qs.length}</p>
             {!latihan && (
               <button className={`${ragu[q.id] ? 'btn' : 'btn-o'} shrink-0 !px-3`} onClick={() => toggleRagu(q.id)}>
                 {ragu[q.id] ? 'Batal ragu' : 'Ragu-ragu'}
@@ -245,7 +260,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
             )}
           </div>
           {q.body && <p className="mt-3 whitespace-pre-wrap leading-relaxed">{q.body}</p>}
-          {q.image_url && <img src={q.image_url} alt="Gambar soal" className="mt-3 max-h-96 max-w-full rounded-2xl border border-ink/20" />}
+          {q.image_url && <img src={q.image_url} alt="Gambar soal" width={640} height={384} className="mt-3 h-auto max-h-96 w-auto max-w-full rounded-2xl border border-ink/20" />}
 
           <div className="mt-5 space-y-2">
             {q.options.map((o) => {
@@ -266,7 +281,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${putih ? 'border-white' : 'border-ink'}`}>{o.label}</span>
                   <span className="flex-1 space-y-2">
                     {o.body && <span className="block whitespace-pre-wrap">{o.body}</span>}
-                    {o.image_url && <img src={o.image_url} alt={`Pilihan ${o.label}`} className="max-h-48 max-w-full rounded-lg bg-white" />}
+                    {o.image_url && <img src={o.image_url} alt={`Pilihan ${o.label}`} width={320} height={192} className="h-auto max-h-48 w-auto max-w-full rounded-lg bg-white" />}
                   </span>
                   {latihan && f && (
                     <span className="shrink-0 text-xs">
@@ -283,7 +298,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
             <div className="mt-4 rounded-2xl border border-ink bg-sky p-4 text-sm">
               <p className="font-medium">Pembahasan</p>
               {f.explanation && <p className="mt-1 whitespace-pre-wrap">{f.explanation}</p>}
-              {f.explanation_image_url && <img src={f.explanation_image_url} alt="Gambar pembahasan" className="mt-2 max-h-80 max-w-full rounded-xl border border-ink/20" />}
+              {f.explanation_image_url && <img src={f.explanation_image_url} alt="Gambar pembahasan" width={640} height={320} className="mt-2 h-auto max-h-80 w-auto max-w-full rounded-xl border border-ink/20" />}
             </div>
           )}
 
@@ -302,22 +317,25 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       <div className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="grid grid-cols-[1fr_auto_1fr] gap-2 p-2">
           <button className="btn-o" disabled={i === 0} onClick={() => setI(i - 1)}>Sebelumnya</button>
-          <button className="btn-o font-mono" aria-label="Buka daftar soal" onClick={() => setSheet(true)}>Soal {i + 1}/{qs.length}</button>
+          <button ref={sheetTriggerRef} className="btn-o font-mono" aria-label="Buka daftar soal" aria-expanded={sheet} onClick={() => setSheet(true)}>Soal {i + 1}/{qs.length}</button>
           <button className="btn" disabled={i === qs.length - 1} onClick={() => setI(i + 1)}>Berikutnya</button>
         </div>
       </div>
 
       {sheet && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/50 lg:hidden" onClick={() => setSheet(false)}>
+        <div className="fixed inset-0 z-30 flex items-end bg-black/50 lg:hidden" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Daftar soal"
             className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-ink bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-lg font-medium">Daftar soal</p>
-              <button className="btn-o !px-3" onClick={() => setSheet(false)}>Tutup</button>
+              <button ref={sheetCloseRef} className="btn-o !px-3" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>Tutup</button>
             </div>
-            {daftarSoal((n) => { setI(n); setSheet(false); })}
+            {daftarSoal((n) => { setI(n); setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); })}
           </div>
         </div>
       )}

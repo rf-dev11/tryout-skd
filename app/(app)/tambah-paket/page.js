@@ -25,7 +25,7 @@ function TambahPaketInner() {
     <>
       <Link href="/dashboard" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke dashboard</Link>
       <h1 className="mt-2 text-3xl font-medium tracking-tight">Beli paket</h1>
-      <p className="mt-1 max-w-xl text-sm text-ink/60">
+      <p className="mt-1 max-w-xl text-sm text-ink/75">
         Pilih paket yang kamu mau, bayar lewat QRIS, lalu unggah bukti pembayaran langsung di sini. Admin otomatis mendapat notifikasi dan segera mengaktifkan paketmu.
       </p>
 
@@ -48,7 +48,7 @@ function TambahPaketInner() {
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div>
                     <p className="font-semibold">{o.class_title}</p>
-                    <p className="text-xs text-ink/60">{rupiah(o.amount)} &middot; {tgl(o.created_at)}</p>
+                    <p className="text-xs text-ink/75">{rupiah(o.amount)} &middot; {tgl(o.created_at)}</p>
                     {o.admin_note && <p className="mt-1 text-xs text-ink/80">Catatan admin: {o.admin_note}</p>}
                   </div>
                   <span className={`chip ${st.cls}`}>{st.label}</span>

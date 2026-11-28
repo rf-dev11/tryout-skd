@@ -82,7 +82,7 @@ export default function AdminPaket() {
       </section>
 
       {classes === null && [0, 1].map((i) => <Sk key={i} className="h-48 !rounded-3xl" />)}
-      {classes?.length === 0 && <p className="text-sm text-ink/60">Belum ada paket. Klik Tambah paket untuk memulai.</p>}
+      {classes?.length === 0 && <p className="text-sm text-ink/75">Belum ada paket. Klik Tambah paket untuk memulai.</p>}
 
       {classes?.map((c) => {
         const items = tryouts.filter((t) => t.class_id === c.id);
@@ -114,7 +114,7 @@ export default function AdminPaket() {
                       <span className="chip">{paketLabel(c)}</span>
                       {!c.is_active && <span className="rounded-lg border border-ink bg-sun px-2.5 py-1 text-xs font-medium">Disembunyikan dari beranda</span>}
                     </div>
-                    {c.description && <p className="mt-1 text-sm text-ink/60">{c.description}</p>}
+                    {c.description && <p className="mt-1 text-sm text-ink/75">{c.description}</p>}
                     <div className="mt-2"><Price price={c.price} original={c.original_price} size="sm" /></div>
                   </div>
                 </div>
@@ -146,7 +146,7 @@ export default function AdminPaket() {
             ) : (
               <>
                 <div className="mt-4 divide-y divide-ink/10 border-t border-ink/15">
-                  {items.length === 0 && <p className="py-3 text-sm text-ink/60">Belum ada isi.</p>}
+                  {items.length === 0 && <p className="py-3 text-sm text-ink/75">Belum ada isi.</p>}
                   {items.map((t) => (
                     <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <div>
@@ -154,7 +154,7 @@ export default function AdminPaket() {
                           {t.title}
                           <span className={`ml-2 rounded-md border border-ink px-1.5 py-0.5 align-middle text-xs font-medium ${t.kind === 'latihan' ? 'bg-sky' : 'bg-sun'}`}>{t.kind === 'latihan' ? 'Latihan' : 'Tryout'}</span>
                         </p>
-                        <p className="text-sm text-ink/60">{t.kind === 'latihan' ? 'Tanpa batas waktu' : `${t.duration_minutes} menit`}, {t.is_published ? 'terbit' : 'draf'}</p>
+                        <p className="text-sm text-ink/75">{t.kind === 'latihan' ? 'Tanpa batas waktu' : `${t.duration_minutes} menit`}, {t.is_published ? 'terbit' : 'draf'}</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Link href={`/admin/soal/${t.id}`} className="btn">Kelola soal</Link>

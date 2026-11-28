@@ -72,7 +72,7 @@ export default function AdminSiswa() {
     <div className="space-y-6">
       <form onSubmit={create} className="card space-y-4">
         <h2 className="text-xl font-medium">Buat akun siswa manual</h2>
-        <p className="text-sm text-ink/60">Siswa baru kini bisa daftar sendiri pakai akun Google. Form ini tetap tersedia jika ingin membuatkan akun email + password secara manual.</p>
+        <p className="text-sm text-ink/75">Siswa baru kini bisa daftar sendiri pakai akun Google. Form ini tetap tersedia jika ingin membuatkan akun email + password secara manual.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div><label className="label">Nama lengkap</label><input className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
           <div><label className="label">Email</label><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
@@ -81,12 +81,12 @@ export default function AdminSiswa() {
         <div>
           <p className="label">Akses paket</p>
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
-            {classes.length === 0 && <span className="text-ink/60">Belum ada paket.</span>}
+            {classes.length === 0 && <span className="text-ink/75">Belum ada paket.</span>}
             {classes.map((c) => (
               <label key={c.id} className="flex min-h-8 items-center gap-2">
                 <input type="checkbox" className="h-4 w-4 accent-flame" checked={f.class_ids.includes(c.id)} onChange={() => toggleNew(c.id)} />
                 {c.title}
-                <span className="text-xs text-ink/50">{paketLabel(c)}</span>
+                <span className="text-xs text-ink/75">{paketLabel(c)}</span>
               </label>
             ))}
           </div>
@@ -97,7 +97,7 @@ export default function AdminSiswa() {
       <section className="card">
         <h2 className="text-xl font-medium">Daftar siswa ({students?.length ?? 0})</h2>
         {students === null && <Sk className="mt-3 h-20" />}
-        {students?.length === 0 && <p className="mt-2 text-sm text-ink/60">Belum ada siswa.</p>}
+        {students?.length === 0 && <p className="mt-2 text-sm text-ink/75">Belum ada siswa.</p>}
         <div className="mt-3 divide-y divide-ink/10 border-t border-ink/15">
           {students?.map((s) => {
             const has = s.enrollments.map((e) => e.class_id);
@@ -106,7 +106,7 @@ export default function AdminSiswa() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold">{s.full_name}</p>
-                    <p className="text-sm text-ink/60">{s.email}{s.instansi ? `, tujuan ${s.instansi.name}` : ', instansi belum dipilih'}</p>
+                    <p className="text-sm text-ink/75">{s.email}{s.instansi ? `, tujuan ${s.instansi.name}` : ', instansi belum dipilih'}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button

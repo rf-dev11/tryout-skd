@@ -20,7 +20,7 @@ export default function AdminPengumuman() {
     <div className="space-y-6">
       <section className="card space-y-3">
         <h2 className="text-xl font-medium">Pengumuman baru</h2>
-        <p className="text-sm text-ink/60">Tampil di dashboard peserta (3 terbaru yang aktif).</p>
+        <p className="text-sm text-ink/75">Tampil di dashboard peserta (3 terbaru yang aktif).</p>
         <input className="input" placeholder="Judul, contoh: Tryout serentak Minggu 19.00" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <textarea className="input min-h-20" placeholder="Isi pengumuman (opsional)" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
         <button
@@ -39,7 +39,7 @@ export default function AdminPengumuman() {
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{a.title}</p>
                 {a.body && <p className="whitespace-pre-wrap text-ink/75">{a.body}</p>}
-                <p className="mt-1 text-xs text-ink/60">{tgl(a.created_at)}, {a.is_active ? 'tampil' : 'disembunyikan'}</p>
+                <p className="mt-1 text-xs text-ink/75">{tgl(a.created_at)}, {a.is_active ? 'tampil' : 'disembunyikan'}</p>
               </div>
               <div className="flex gap-2">
                 <button
@@ -52,7 +52,7 @@ export default function AdminPengumuman() {
               </div>
             </div>
           ))}
-          {list.length === 0 && <p className="py-3 text-sm text-ink/60">Belum ada pengumuman.</p>}
+          {list.length === 0 && <p className="py-3 text-sm text-ink/75">Belum ada pengumuman.</p>}
         </div>
       </section>
     </div>

@@ -45,7 +45,7 @@ function Item({ t, paket }) {
               {khususLatihan ? 'Latihan' : 'Tryout'}
             </span>
           </p>
-          <p className="text-sm text-ink/60">{meta.join(', ')}</p>
+          <p className="text-sm text-ink/75">{meta.join(', ')}</p>
         </div>
         {!khususLatihan && (
           <Link
@@ -60,7 +60,7 @@ function Item({ t, paket }) {
 
       {bolehLatihan && subs.length > 0 && (
         <div className="mt-3 text-sm">
-          <p className="text-ink/60">{khususLatihan ? 'Pilih subtes untuk dikerjakan' : 'Latihan tanpa waktu'}</p>
+          <p className="text-ink/75">{khususLatihan ? 'Pilih subtes untuk dikerjakan' : 'Latihan tanpa waktu'}</p>
           <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${subs.length}, minmax(0, 1fr))` }}>
             {subs.map((k) => (
               <Link key={k} href={`/latihan/${t.id}/${k}`} className={`btn-o flex-col text-center leading-tight ${WARNA_SUBTES[k]}`}>
@@ -111,7 +111,7 @@ export default function Dashboard() {
   return (
     <>
       <h1 className="text-3xl font-medium tracking-tight">Halo, {me.profile.full_name}</h1>
-      <p className="mt-1 text-sm text-ink/60">Paket dan tryout yang bisa kamu kerjakan.</p>
+      <p className="mt-1 text-sm text-ink/75">Paket dan tryout yang bisa kamu kerjakan.</p>
 
       {/* Pengumuman: paling atas */}
       {me.announcements.length > 0 && (
@@ -160,7 +160,7 @@ export default function Dashboard() {
       {me.classes.length === 0 && (
         <div className="card mt-6">
           <p>Kamu belum punya paket aktif.</p>
-          <p className="mt-1 text-sm text-ink/60">Pilih paket yang ingin diikuti, bayar lewat QRIS, lalu unggah bukti bayar supaya paketmu diaktifkan admin.</p>
+          <p className="mt-1 text-sm text-ink/75">Pilih paket yang ingin diikuti, bayar lewat QRIS, lalu unggah bukti bayar supaya paketmu diaktifkan admin.</p>
           <Link href="/tambah-paket" className="btn mt-4">Pilih dan beli paket</Link>
         </div>
       )}
@@ -173,11 +173,11 @@ export default function Dashboard() {
             const total = c.tryouts.length;
             const selesai = c.tryouts.filter(selesaiApa).length;
             const bacaan = c.package_type === 'bacaan';
+            const isOpen = open === c.id;
             return (
-              <div
+              <article
                 key={c.id}
-                onClick={() => setOpen(open === c.id ? null : c.id)}
-                className={`flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-ink transition ${tone.bg} ${open === c.id ? 'outline outline-2 outline-offset-2 outline-ink' : ''}`}
+                className={`flex flex-col overflow-hidden rounded-3xl border border-ink transition ${tone.bg} ${isOpen ? 'outline outline-2 outline-offset-2 outline-ink' : ''}`}
               >
                 <PaketBanner p={c} tone={tone} />
                 <div className="flex flex-1 flex-col p-5">
@@ -196,9 +196,16 @@ export default function Dashboard() {
                       </div>
                     </>
                   )}
-                  <button type="button" aria-expanded={open === c.id} className={`mt-5 self-end ${open === c.id ? 'btn-o !bg-white' : 'btn'}`}>{open === c.id ? 'Tutup' : 'Buka'}</button>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : c.id)}
+                    className={`mt-5 self-end ${isOpen ? 'btn-o !bg-white' : 'btn'}`}
+                  >
+                    {isOpen ? 'Tutup' : 'Buka'}
+                  </button>
                 </div>
-              </div>
+              </article>
             );
           })}
           {murid && (
@@ -210,14 +217,14 @@ export default function Dashboard() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-7 w-7" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               </span>
               <span className="text-lg font-medium">Tambah paket</span>
-              <span className="max-w-[16rem] text-sm text-ink/60">Pilih paket lain, bayar lewat QRIS, lalu unggah bukti bayar di web.</span>
+              <span className="max-w-[16rem] text-sm text-ink/75">Pilih paket lain, bayar lewat QRIS, lalu unggah bukti bayar di web.</span>
             </Link>
           )}
         </div>
       )}
 
       {me.classes.length > 0 && !open && (
-        <p className="mt-6 rounded-2xl border border-dashed border-ink/30 px-4 py-3 text-center text-sm text-ink/60">Pilih salah satu paket di atas untuk melihat isinya.</p>
+        <p className="mt-6 rounded-2xl border border-dashed border-ink/30 px-4 py-3 text-center text-sm text-ink/75">Pilih salah satu paket di atas untuk melihat isinya.</p>
       )}
 
       <div className="mt-6 space-y-4">
@@ -228,7 +235,7 @@ export default function Dashboard() {
               <Link href="/riwayat" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Semua riwayat nilai</Link>
             </div>
             {c.tryouts.length === 0 && c.materials.length === 0 && (
-              <p className="mt-2 text-sm text-ink/60">Belum ada isi yang dibuka di paket ini.</p>
+              <p className="mt-2 text-sm text-ink/75">Belum ada isi yang dibuka di paket ini.</p>
             )}
             {c.tryouts.length > 0 && (
               <div className="mt-3 divide-y divide-ink/15 border-t border-ink/15">
@@ -237,7 +244,7 @@ export default function Dashboard() {
             )}
             {c.materials.length > 0 && (
               <div className="mt-3 border-t border-ink/15 pt-3">
-                <p className="text-sm text-ink/60">Bacaan</p>
+                <p className="text-sm text-ink/75">Bacaan</p>
                 <ul className="mt-2 space-y-2">
                   {c.materials.map((m) => (
                     <li key={m.id}>

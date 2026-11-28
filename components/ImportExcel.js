@@ -95,7 +95,7 @@ export default function ImportExcel({ tryoutId, only = null, onDone }) {
   return (
     <section className="card space-y-3">
       <h2 className="text-xl font-medium">Impor soal dari Excel</h2>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/75">
         Isi template, lalu unggah. Soal ditambahkan setelah soal yang sudah ada. Gambar diunggah manual lewat tombol Ubah pada soal.
       </p>
       <div className="flex flex-wrap items-center gap-3">
@@ -116,7 +116,7 @@ export default function ImportExcel({ tryoutId, only = null, onDone }) {
             </ul>
           )}
           {rows.some((r) => r.warnings.length > 0) && (
-            <ul className="text-xs text-ink/60">
+            <ul className="text-xs text-ink/75">
               {rows.filter((r) => r.warnings.length).slice(0, 10).map((r) => <li key={r.row}>Baris {r.row}: {r.warnings.join('; ')}</li>)}
             </ul>
           )}

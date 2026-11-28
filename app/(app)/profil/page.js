@@ -94,7 +94,7 @@ export default function Profil() {
           <div>
             <label className="label">Email login</label>
             <input className="input !bg-ink/5" disabled value={me.profile.email || ''} />
-            {!showPasswordCard && <p className="mt-1 text-xs text-ink/60">Akun ini masuk menggunakan Google.</p>}
+            {!showPasswordCard && <p className="mt-1 text-xs text-ink/75">Akun ini masuk menggunakan Google.</p>}
           </div>
           <div>
             <label className="label">Nama lengkap</label>
@@ -103,7 +103,7 @@ export default function Profil() {
           <div>
             <label className="label">Instansi tujuan</label>
             <InstansiPicker id="instansi" value={f.instansi_id} options={instansi} onChange={(v) => setF({ ...f, instansi_id: v })} emptyLabel="Belum dipilih" />
-            <p className="mt-1 text-xs text-ink/60">Dipakai untuk ranking per instansi. Instansi yang belum ada bisa diminta ke admin.</p>
+            <p className="mt-1 text-xs text-ink/75">Dipakai untuk ranking per instansi. Instansi yang belum ada bisa diminta ke admin.</p>
           </div>
           <div>
             <label className="label">Jabatan atau formasi tujuan (opsional)</label>

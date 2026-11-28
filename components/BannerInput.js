@@ -53,7 +53,7 @@ export default function BannerInput({ value, onChange }) {
         {value ? (
           <img src={value} alt="Banner paket" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center bg-[repeating-linear-gradient(45deg,rgba(28,28,28,.06)_0_10px,transparent_10px_20px)] px-4 text-center text-sm text-ink/60">
+          <div className="flex h-full items-center justify-center bg-[repeating-linear-gradient(45deg,rgba(28,28,28,.06)_0_10px,transparent_10px_20px)] px-4 text-center text-sm text-ink/75">
             Belum ada banner. Disarankan rasio 16:9, misalnya 1280 x 720.
           </div>
         )}

@@ -8,9 +8,9 @@ import PaketSection from '@/components/PaketSection';
 
 const tgl = (s) => new Date(s).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 const STATUS_INFO = {
-  pending: { label: 'Menunggu verifikasi', cls: 'bg-sun text-ink' },
-  approved: { label: 'Disetujui', cls: 'bg-sky text-ink' },
-  rejected: { label: 'Ditolak', cls: 'bg-paper text-ink' },
+  pending: { label: 'Menunggu verifikasi', cls: 'border-amberEdge bg-amberSoft text-amber' },
+  approved: { label: 'Disetujui', cls: 'border-forestEdge bg-forestSoft text-forest' },
+  rejected: { label: 'Ditolak', cls: 'border-crimsonEdge bg-crimsonSoft text-crimson' },
 };
 
 function TambahPaketInner() {
@@ -23,9 +23,9 @@ function TambahPaketInner() {
 
   return (
     <>
-      <Link href="/dashboard" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke dashboard</Link>
-      <h1 className="mt-2 text-3xl font-medium tracking-tight">Beli paket</h1>
-      <p className="mt-1 max-w-xl text-sm text-ink/75">
+      <Link href="/dashboard" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke dashboard</Link>
+      <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Beli paket belajar</h1>
+      <p className="mt-1.5 max-w-xl text-sm text-muted">
         Pilih paket yang kamu mau, bayar lewat QRIS, lalu unggah bukti pembayaran langsung di sini. Admin otomatis mendapat notifikasi dan segera mengaktifkan paketmu.
       </p>
 
@@ -40,18 +40,18 @@ function TambahPaketInner() {
 
       {orders.length > 0 && (
         <section className="card mt-8">
-          <h2 className="text-xl font-medium">Riwayat pembelianmu</h2>
-          <div className="mt-3 divide-y divide-ink/10 border-t border-ink/15">
+          <h2 className="font-serif text-xl font-medium text-ink">Riwayat pembelianmu</h2>
+          <div className="mt-3 divide-y divide-rule border-t border-rule">
             {orders.map((o) => {
               const st = STATUS_INFO[o.status] || STATUS_INFO.pending;
               return (
-                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm">
                   <div>
-                    <p className="font-semibold">{o.class_title}</p>
-                    <p className="text-xs text-ink/75">{rupiah(o.amount)} &middot; {tgl(o.created_at)}</p>
-                    {o.admin_note && <p className="mt-1 text-xs text-ink/80">Catatan admin: {o.admin_note}</p>}
+                    <p className="font-semibold text-ink">{o.class_title}</p>
+                    <p className="tnum mt-0.5 text-xs text-muted">{rupiah(o.amount)} &middot; {tgl(o.created_at)}</p>
+                    {o.admin_note && <p className="mt-1 text-xs text-crimson">Catatan admin: {o.admin_note}</p>}
                   </div>
-                  <span className={`chip ${st.cls}`}>{st.label}</span>
+                  <span className={`rounded-md border px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
                 </div>
               );
             })}

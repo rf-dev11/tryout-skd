@@ -11,9 +11,8 @@ const STUDENT = [
   { href: '/profil', label: 'Profil' },
 ];
 
-// Ikon garis sederhana, dipilih berdasarkan alamat menu.
 const ICONS = {
-  '/dashboard': <><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></>,
+  '/dashboard': <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
   '/riwayat': <><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5v4h4" /><path d="M12 7.5V12l3 2" /></>,
   '/ranking': <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></>,
   '/profil': <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>,
@@ -25,7 +24,7 @@ const ICONS = {
   logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
 };
 
-function Icon({ name, className = 'h-6 w-6' }) {
+function Icon({ name, className = 'h-5 w-5' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       {ICONS[name] || ICONS['/dashboard']}
@@ -33,8 +32,7 @@ function Icon({ name, className = 'h-6 w-6' }) {
   );
 }
 
-// Shell dipasang sekali di layout, jadi menu samping tidak ikut dimuat ulang saat pindah halaman.
-// admin: true untuk panel admin. Saat data akun masih dimuat (me kosong), kerangka menu tetap tampil.
+// Shell dipasang sekali di layout: tablet memakai rail ikon, desktop menampilkan sidebar berlabel, mobile memakai bottom nav.
 export default function Shell({ me, links = [], admin = false, children }) {
   const path = usePathname() || '';
   const logout = useLogout();
@@ -45,79 +43,146 @@ export default function Shell({ me, links = [], admin = false, children }) {
   return (
     <div className="app-bg">
       <div className="app-frame">
-        {/* Desktop: bilah ikon di sisi kiri */}
-        <aside className="sticky top-0 hidden h-screen w-[84px] shrink-0 flex-col items-center justify-between self-start bg-frame py-5 md:flex">
-          <div className="flex flex-col items-center gap-3">
-            <Link href="/" aria-label="Beranda" className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-flame text-sm font-bold tracking-wide text-white focus-visible:!outline-sun">OS</Link>
-            {nav.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-label={l.label}
-                title={l.label}
-                className={`group relative flex h-12 w-12 items-center justify-center rounded-2xl transition focus-visible:!outline-sun ${on(l.href) ? 'bg-sun text-ink' : 'text-white/80 hover:bg-white/10'}`}
-              >
-                <Icon name={l.href} />
-                <span className="pointer-events-none absolute left-full z-30 ml-3 hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-xs text-white group-hover:block group-focus-visible:block">{l.label}</span>
-              </Link>
-            ))}
+        {/* Tablet (rail ikon) & Desktop (sidebar berlabel) */}
+        <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col justify-between self-start border-r border-white/10 bg-frame px-3 py-5 text-white md:flex lg:w-[236px] lg:px-4">
+          <div className="space-y-6">
+            <Link
+              href="/"
+              aria-label="Beranda OneShoot ASN"
+              className="flex items-center gap-3 rounded-xl px-1.5 py-1 focus-visible:!outline-amberSoft lg:px-2"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cobalt text-sm font-bold tracking-wide text-white">
+                OS
+              </span>
+              <span className="hidden font-serif text-lg font-medium tracking-tight text-white lg:block">OneShoot ASN</span>
+            </Link>
+
+            <div>
+              <p className="mb-2 hidden px-2.5 text-xs font-medium text-slate-300 lg:block">
+                {admin ? 'Panel admin' : 'Menu belajar'}
+              </p>
+              <nav aria-label="Navigasi utama" className="space-y-1">
+                {nav.map((l) => {
+                  const active = on(l.href);
+                  return (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      aria-label={l.label}
+                      aria-current={active ? 'page' : undefined}
+                      title={l.label}
+                      className={`group relative flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm transition focus-visible:!outline-amberSoft lg:justify-start ${
+                        active ? 'bg-white font-semibold text-ink' : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <Icon name={l.href} className="h-5 w-5 shrink-0" />
+                      <span className="hidden truncate lg:block">{l.label}</span>
+                      <span className="pointer-events-none absolute left-full z-30 ml-3 hidden whitespace-nowrap rounded-lg border border-white/15 bg-frame px-2.5 py-1 text-xs text-white shadow-md group-hover:block group-focus-visible:block lg:group-hover:hidden lg:group-focus-visible:hidden">
+                        {l.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
           </div>
-          <button aria-label="Keluar" title="Keluar" onClick={logout} className="flex h-12 w-12 items-center justify-center rounded-2xl text-white/80 transition hover:bg-white/10 focus-visible:!outline-sun">
-            <Icon name="logout" />
+
+          <button
+            type="button"
+            aria-label="Keluar dari akun"
+            onClick={logout}
+            className="flex min-h-11 items-center justify-center gap-3 rounded-xl px-2.5 py-2 text-sm text-slate-200 transition hover:bg-white/10 hover:text-white focus-visible:!outline-amberSoft lg:justify-start"
+          >
+            <Icon name="logout" className="h-5 w-5 shrink-0" />
+            <span className="hidden lg:block">Keluar</span>
           </button>
         </aside>
 
         <div className="app-panel">
-         <div className="mx-auto w-full max-w-7xl">
-          <header className="px-5 pt-5 sm:px-8 sm:pt-7">
-            <div className="flex items-center justify-between gap-3">
-              <Link href="/" className="flex items-baseline gap-2">
-                <span className="hidden text-sm text-ink/75 sm:inline">Selamat datang di</span>
-                <span className="text-2xl font-medium tracking-tight text-flame">OneShoot ASN</span>
+          <header className="sticky top-0 z-10 border-b border-rule bg-paper/95 backdrop-blur-sm">
+            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+              <Link href="/" className="flex items-center gap-2.5 md:hidden">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
+                <span className="font-serif text-xl font-medium tracking-tight text-ink">OneShoot ASN</span>
               </Link>
-              {!me && <Sk className="h-11 w-11 !rounded-full sm:w-44" />}
+              <div className="hidden text-sm text-muted md:block">
+                {admin ? 'Pengelolaan paket, pesanan, dan soal SKD' : 'Ruang belajar & simulasi SKD CPNS'}
+              </div>
+
+              {!me && <Sk className="h-10 w-10 !rounded-full sm:w-44" />}
               {me && (
-                <div className="flex items-center gap-3">
-                  <Link href={student ? '/profil' : '/admin'} aria-label="Buka profil" className="flex items-center gap-2.5 rounded-full border border-ink bg-white py-1 pl-1 pr-4 transition hover:bg-ink/5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun text-base font-semibold">
+                <div className="flex items-center gap-2.5">
+                  <Link
+                    href={student ? '/profil' : '/admin'}
+                    aria-label="Buka profil"
+                    className="flex min-h-11 items-center gap-2.5 rounded-full border border-rule bg-white py-1 pl-1.5 pr-3.5 transition hover:border-edge sm:min-h-10"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-subtle text-sm font-semibold text-cobalt">
                       {(me.profile.full_name || '?').trim().charAt(0).toUpperCase()}
                     </span>
                     <span className="hidden min-w-0 leading-tight sm:block">
-                      <span className="block max-w-[10rem] truncate text-sm font-medium">{me.profile.full_name}</span>
-                      <span className="block max-w-[10rem] truncate text-xs text-ink/75">{me.profile.role === 'admin' ? 'Admin' : me.profile.instansi_name ? `Tujuan ${me.profile.instansi_name}` : 'Peserta'}</span>
+                      <span className="block max-w-[11rem] truncate text-sm font-medium text-ink">{me.profile.full_name}</span>
+                      <span className="block max-w-[11rem] truncate text-xs text-muted">
+                        {me.profile.role === 'admin' ? 'Admin' : me.profile.instansi_name ? me.profile.instansi_name : 'Peserta'}
+                      </span>
                     </span>
                   </Link>
-                  <button onClick={logout} aria-label="Keluar" className="flex h-11 w-11 items-center justify-center rounded-full border border-ink bg-white transition hover:bg-ink/5 md:hidden">
+                  <button
+                    type="button"
+                    onClick={logout}
+                    aria-label="Keluar dari akun"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-white text-ink transition hover:border-edge md:hidden"
+                  >
                     <Icon name="logout" className="h-5 w-5" />
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Admin di ponsel: menu bisa digeser ke samping */}
+            {/* Admin di ponsel: menu navigasi horizontal */}
             {!student && nav.length > 0 && (
-              <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 md:hidden">
+              <div className="flex gap-2 overflow-x-auto border-t border-rule px-4 py-2.5 md:hidden">
                 {nav.map((l) => (
-                  <Link key={l.href} href={l.href} className={`shrink-0 rounded-full border border-ink px-4 py-2 text-sm ${on(l.href) ? 'bg-ink text-white' : 'bg-white'}`}>{l.label}</Link>
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={on(l.href) ? 'page' : undefined}
+                    className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-sm font-medium ${
+                      on(l.href) ? 'border-frame bg-frame text-white' : 'border-edge bg-white text-ink'
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
                 ))}
               </div>
             )}
           </header>
 
-          <main className={`px-5 py-6 sm:px-8 ${student ? 'pb-28 md:pb-10' : 'pb-10'}`}>{children}</main>
-         </div>
+          <main className={`mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8 ${student ? 'pb-28 md:pb-12' : 'pb-12'}`}>
+            {children}
+          </main>
         </div>
       </div>
 
-      {/* Peserta di ponsel: menu tab di bawah layar */}
+      {/* Peserta di ponsel: bottom tab bar */}
       {student && (
-        <nav className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-4 gap-1 rounded-3xl bg-frame p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-lg md:hidden">
-          {STUDENT.map((l) => (
-            <Link key={l.href} href={l.href} className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 text-xs font-medium ${on(l.href) ? 'bg-sun text-ink' : 'text-white/80'}`}>
-              <Icon name={l.href} className="h-5 w-5" />
-              {l.label}
-            </Link>
-          ))}
+        <nav aria-label="Menu utama ponsel" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 gap-1 border-t border-white/15 bg-frame px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden">
+          {STUDENT.map((l) => {
+            const active = on(l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-xs font-medium ${
+                  active ? 'bg-white font-semibold text-ink' : 'text-slate-200'
+                }`}
+              >
+                <Icon name={l.href} className="h-5 w-5" />
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
       )}
     </div>

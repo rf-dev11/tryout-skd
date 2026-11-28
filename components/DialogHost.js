@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { subscribe } from '@/lib/dialog';
 
 const TONE = {
-  error: { bg: 'bg-flame text-white', label: 'Gagal', icon: <path d="M12 8v5M12 16.5v.01" /> },
-  success: { bg: 'bg-sky text-ink', label: 'Berhasil', icon: <path d="M6 12.5l4 4 8-9" /> },
-  warn: { bg: 'bg-sun text-ink', label: 'Perhatian', icon: <path d="M12 8v5M12 16.5v.01" /> },
-  info: { bg: 'bg-lilac text-ink', label: 'Info', icon: <path d="M12 11v5M12 7.5v.01" /> },
+  error: { bg: 'bg-crimsonSoft border-crimsonEdge text-crimson', label: 'Gagal', icon: <path d="M12 8v5M12 16.5v.01" /> },
+  success: { bg: 'bg-forestSoft border-forestEdge text-forest', label: 'Berhasil', icon: <path d="M6 12.5l4 4 8-9" /> },
+  warn: { bg: 'bg-amberSoft border-amberEdge text-amber', label: 'Perhatian', icon: <path d="M12 8v5M12 16.5v.01" /> },
+  info: { bg: 'bg-subtle border-edge text-ink', label: 'Info', icon: <path d="M12 11v5M12 7.5v.01" /> },
 };
 
 function Glyph({ children, className = 'h-5 w-5' }) {
@@ -22,7 +22,7 @@ export default function DialogHost() {
   const [modal, setModal] = useState(null);
   const [text, setText] = useState('');
   const queue = useRef([]);
-  const current = useRef(null); // kotak yang sedang tampil
+  const current = useRef(null);
   const seq = useRef(0);
   const formRef = useRef(null);
   const prevFocus = useRef(null);
@@ -95,20 +95,19 @@ export default function DialogHost() {
 
   return (
     <>
-      {/* Toast */}
       <div className="pointer-events-none fixed inset-x-3 top-3 z-[100] flex flex-col gap-2 sm:left-auto sm:right-5 sm:top-5 sm:w-[24rem]">
         {toasts.map((t) => {
           const tone = TONE[t.type];
           return (
-            <div key={t.id} role={t.type === 'error' ? 'alert' : 'status'} className="toast-in pointer-events-auto flex items-start gap-3 rounded-2xl border border-ink bg-white p-3 pr-2 shadow-[0_8px_0_-2px_rgba(28,28,28,0.12)]">
-              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink ${tone.bg}`}>
+            <div key={t.id} role={t.type === 'error' ? 'alert' : 'status'} className="toast-in pointer-events-auto flex items-start gap-3 rounded-xl border border-rule bg-white p-3 pr-2 shadow-[0_14px_30px_-14px_rgba(23,32,51,0.22)]">
+              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${tone.bg}`}>
                 <Glyph>{tone.icon}</Glyph>
               </span>
               <div className="min-w-0 flex-1 py-0.5">
-                <p className="text-sm font-medium">{tone.label}</p>
-                <p className="mt-0.5 break-words text-sm text-ink/75">{t.message}</p>
+                <p className="text-sm font-semibold text-ink">{tone.label}</p>
+                <p className="mt-0.5 break-words text-sm text-muted">{t.message}</p>
               </div>
-              <button type="button" onClick={() => closeToast(t.id)} aria-label="Tutup notifikasi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/75 transition hover:bg-ink/5 hover:text-ink">
+              <button type="button" onClick={() => closeToast(t.id)} aria-label="Tutup notifikasi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-subtle hover:text-ink">
                 <Glyph className="h-4 w-4"><path d="M6 6l12 12M18 6L6 18" /></Glyph>
               </button>
             </div>
@@ -116,9 +115,8 @@ export default function DialogHost() {
         })}
       </div>
 
-      {/* Kotak konfirmasi dan isian */}
       {modal && (
-        <div className="fade-in fixed inset-0 z-[110] flex items-end justify-center bg-ink/50 p-4 sm:items-center" onClick={() => close(isPrompt ? null : false)}>
+        <div className="fade-in fixed inset-0 z-[110] flex items-end justify-center bg-frame/50 p-4 sm:items-center" onClick={() => close(isPrompt ? null : false)}>
           <form
             ref={formRef}
             role="dialog"
@@ -132,19 +130,23 @@ export default function DialogHost() {
                 if (text.trim()) close(text.trim());
               } else close(true);
             }}
-            className="pop-in w-full max-w-sm rounded-3xl border border-ink bg-paper p-6 shadow-xl"
+            className="pop-in w-full max-w-sm rounded-2xl border border-rule bg-white p-6 shadow-xl"
           >
-            <span className={`flex h-11 w-11 items-center justify-center rounded-full border border-ink ${o.danger ? 'bg-flame text-white' : isPrompt ? 'bg-lilac' : 'bg-sun'}`}>
-              <Glyph className="h-6 w-6">{isPrompt ? <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /> : <path d="M12 8v5M12 16.5v.01" />}</Glyph>
+            <span className={`flex h-10 w-10 items-center justify-center rounded-lg border ${o.danger ? 'border-crimsonEdge bg-crimsonSoft text-crimson' : isPrompt ? 'border-edge bg-subtle text-ink' : 'border-amberEdge bg-amberSoft text-amber'}`}>
+              <Glyph className="h-5 w-5">{isPrompt ? <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /> : <path d="M12 8v5M12 16.5v.01" />}</Glyph>
             </span>
-            <h2 id="dialog-title" className="mt-4 text-xl font-medium">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
-            <p id="dialog-desc" className="mt-1.5 whitespace-pre-wrap text-sm text-ink/75">{modal.message}</p>
+            <h2 id="dialog-title" className="mt-4 font-serif text-2xl font-medium text-ink">{o.title || (isPrompt ? 'Isi dulu' : o.danger ? 'Yakin ingin menghapus?' : 'Konfirmasi')}</h2>
+            <p id="dialog-desc" className="mt-1.5 whitespace-pre-wrap text-sm text-muted">{modal.message}</p>
             {isPrompt && (
               <input autoFocus className="input mt-4" value={text} placeholder={o.placeholder || ''} onChange={(e) => setText(e.target.value)} />
             )}
             <div className="mt-6 grid grid-cols-2 gap-2">
-              <button type="button" className="btn-o !min-h-11 sm:!min-h-10" onClick={() => close(isPrompt ? null : false)}>{o.cancelText || 'Batal'}</button>
-              <button autoFocus={!isPrompt} className={`btn !min-h-11 sm:!min-h-10 ${o.danger ? '!border-ink !bg-ink hover:!bg-black' : ''}`} disabled={isPrompt && !text.trim()}>
+              <button type="button" className="btn-o" onClick={() => close(isPrompt ? null : false)}>{o.cancelText || 'Batal'}</button>
+              <button
+                autoFocus={!isPrompt}
+                className={`btn ${o.danger ? '!border-crimson !bg-crimson hover:!bg-[#7f1d1d]' : ''}`}
+                disabled={isPrompt && !text.trim()}
+              >
                 {o.okText || (isPrompt ? 'Simpan' : o.danger ? 'Ya, hapus' : 'Ya')}
               </button>
             </div>

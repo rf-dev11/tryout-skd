@@ -3,9 +3,8 @@ import { useState } from 'react';
 import { api } from '@/lib/api';
 import { toast } from '@/lib/dialog';
 
-const MAX = 4 * 1024 * 1024; // batas upload di Vercel
+const MAX = 4 * 1024 * 1024;
 
-// Perkecil gambar di perangkat sebelum diunggah: lebih ringan dan tidak mentok batas 4 MB.
 async function shrink(file, maxW = 1280) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
   try {
@@ -49,15 +48,15 @@ export default function BannerInput({ value, onChange }) {
 
   return (
     <div>
-      <div className="relative aspect-[16/9] w-full max-w-sm overflow-hidden rounded-2xl border border-ink bg-white">
+      <div className="relative aspect-[16/9] w-full max-w-sm overflow-hidden rounded-xl border border-rule bg-subtle">
         {value ? (
-          <img src={value} alt="Banner paket" className="h-full w-full object-cover" />
+          <img src={value} alt="Banner paket" width={640} height={360} className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center bg-[repeating-linear-gradient(45deg,rgba(28,28,28,.06)_0_10px,transparent_10px_20px)] px-4 text-center text-sm text-ink/75">
+          <div className="flex h-full items-center justify-center bg-[repeating-linear-gradient(135deg,rgba(23,25,28,0.035)_0_1px,transparent_1px_14px)] px-4 text-center text-sm text-muted">
             Belum ada banner. Disarankan rasio 16:9, misalnya 1280 x 720.
           </div>
         )}
-        {busy && <div className="absolute inset-0 flex items-center justify-center bg-white/80 text-sm font-medium">Mengunggah…</div>}
+        {busy && <div className="absolute inset-0 flex items-center justify-center bg-white/85 text-sm font-medium text-ink">Mengunggah…</div>}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
         <label className={`btn-o cursor-pointer !px-3 !py-1.5 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
@@ -65,7 +64,7 @@ export default function BannerInput({ value, onChange }) {
           <input type="file" accept="image/*" hidden onChange={upload} />
         </label>
         {value && !busy && (
-          <button type="button" className="font-medium text-flame underline-offset-4 hover:underline" onClick={() => onChange('')}>
+          <button type="button" className="font-semibold text-crimson underline-offset-4 hover:underline" onClick={() => onChange('')}>
             Hapus banner
           </button>
         )}

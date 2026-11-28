@@ -56,7 +56,7 @@ function LoginInner() {
     }
     try {
       clearMe({ silent: true });
-      const me = await loadMe({ force: true }); // data akun sudah siap saat halaman berikutnya terbuka
+      const me = await loadMe({ force: true });
       router.replace(me.profile.role === 'admin' ? '/admin' : nextUrl || '/dashboard');
     } catch {
       setError('Akun belum diaktifkan admin. Hubungi admin lewat WhatsApp.');
@@ -69,12 +69,22 @@ function LoginInner() {
     <div className="auth-wrap">
       <div className="auth-frame">
         <div className="auth-panel">
-          <Link href="/" className="block text-lg font-medium tracking-tight text-flame">OneShoot ASN</Link>
-          <h1 className="text-3xl font-medium tracking-tight">Masuk atau daftar</h1>
+          <div className="flex items-center justify-between border-b border-rule pb-4">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
+              <span className="font-serif text-xl font-medium tracking-tight text-ink">OneShoot ASN</span>
+            </Link>
+            <Link href="/" className="text-xs font-medium text-muted hover:text-ink">Beranda</Link>
+          </div>
+
+          <div>
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">Masuk atau daftar</h1>
+            <p className="mt-1 text-sm text-muted">Gunakan akun Google untuk pendaftaran baru, atau email dan password untuk akun lama.</p>
+          </div>
 
           {beli && (
-            <p className="rounded-xl border border-ink bg-sun p-3 text-sm">
-              Masuk dengan akun Google atau akun yang sudah ada untuk membeli paket pilihanmu.
+            <p className="rounded-xl border border-amberEdge bg-amberSoft p-3.5 text-sm text-amber">
+              Masuk dengan akun Google atau akun yang sudah ada untuk melanjutkan pembelian paket pilihanmu.
             </p>
           )}
 
@@ -82,7 +92,7 @@ function LoginInner() {
             type="button"
             onClick={googleLogin}
             disabled={googleBusy || loading}
-            className="btn-o w-full !bg-white !font-medium shadow-[2px_2px_0_0_#1c1c1c]"
+            className="btn-o w-full !min-h-12 !font-semibold"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
               <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z" />
@@ -93,29 +103,28 @@ function LoginInner() {
             {googleBusy ? 'Membuka Google…' : 'Lanjutkan dengan Google'}
           </button>
 
-          <div className="flex items-center gap-3 text-xs text-ink/75">
-            <span className="h-px flex-1 bg-ink/15" />
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="h-px flex-1 bg-rule" />
             <span>atau masuk dengan email</span>
-            <span className="h-px flex-1 bg-ink/15" />
+            <span className="h-px flex-1 bg-rule" />
           </div>
 
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="label">Email</label>
-              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label className="label" htmlFor="login-email">Email</label>
+              <input id="login-email" className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
-              <label className="label">Password</label>
-              <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <label className="label" htmlFor="login-password">Password</label>
+              <input id="login-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {error && <p className="rounded-xl border border-ink bg-sun p-3 text-sm">{error}</p>}
-            <button className="btn w-full" disabled={loading || googleBusy}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
-            <Link href="/lupa-password" className="block text-sm font-medium text-flame underline-offset-4 hover:underline">Lupa password?</Link>
+            {error && <p className="rounded-xl border border-crimsonEdge bg-crimsonSoft p-3 text-sm text-crimson">{error}</p>}
+            <button className="btn w-full !min-h-11" disabled={loading || googleBusy}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
+            <div className="flex items-center justify-between text-sm">
+              <Link href="/lupa-password" className="font-medium text-cobalt underline-offset-4 hover:underline">Lupa password?</Link>
+              <Link href="/syarat-ketentuan" className="text-xs text-muted hover:text-ink">Syarat &amp; Ketentuan</Link>
+            </div>
           </form>
-
-          <p className="text-xs text-ink/75">
-            Belum punya akun? Klik <strong>Lanjutkan dengan Google</strong> di atas untuk daftar otomatis, lalu pilih paket yang ingin dibeli.
-          </p>
         </div>
       </div>
     </div>
@@ -124,7 +133,7 @@ function LoginInner() {
 
 export default function Login() {
   return (
-    <Suspense fallback={<div className="auth-wrap"><div className="auth-frame"><div className="auth-panel"><p className="text-sm text-ink/75">Memuat halaman masuk…</p></div></div></div>}>
+    <Suspense fallback={<div className="auth-wrap"><div className="auth-frame"><div className="auth-panel"><p className="text-sm text-muted">Memuat halaman masuk…</p></div></div></div>}>
       <LoginInner />
     </Suspense>
   );

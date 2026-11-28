@@ -94,8 +94,8 @@ export default function ImportExcel({ tryoutId, only = null, onDone }) {
 
   return (
     <section className="card space-y-3">
-      <h2 className="text-xl font-medium">Impor soal dari Excel</h2>
-      <p className="text-sm text-ink/75">
+      <h2 className="font-serif text-xl font-medium text-ink">Impor soal dari Excel</h2>
+      <p className="text-sm text-muted">
         Isi template, lalu unggah. Soal ditambahkan setelah soal yang sudah ada. Gambar diunggah manual lewat tombol Ubah pada soal.
       </p>
       <div className="flex flex-wrap items-center gap-3">
@@ -107,22 +107,22 @@ export default function ImportExcel({ tryoutId, only = null, onDone }) {
       </div>
 
       {rows && (
-        <div className="space-y-3 border-t border-ink/15 pt-3">
-          <p className="text-sm font-medium">{ok.length} soal siap diimpor, {bad.length} bermasalah.</p>
+        <div className="space-y-3 border-t border-rule pt-3">
+          <p className="text-sm font-semibold text-ink">{ok.length} soal siap diimpor, {bad.length} bermasalah.</p>
           {bad.length > 0 && (
-            <ul className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border border-ink/25 bg-paper p-3 text-sm">
+            <ul className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-crimsonEdge bg-crimsonSoft p-3 text-sm text-crimson">
               {bad.slice(0, 30).map((r) => <li key={r.row}>Baris {r.row}: {r.errors.join('; ')}</li>)}
               {bad.length > 30 && <li>Dan {bad.length - 30} baris lain.</li>}
             </ul>
           )}
           {rows.some((r) => r.warnings.length > 0) && (
-            <ul className="text-xs text-ink/75">
+            <ul className="text-xs text-muted">
               {rows.filter((r) => r.warnings.length).slice(0, 10).map((r) => <li key={r.row}>Baris {r.row}: {r.warnings.join('; ')}</li>)}
             </ul>
           )}
           <div className="flex gap-3">
-            <button className="btn" disabled={busy || !ok.length} onClick={kirim}>{busy ? 'Mengimpor…' : `Impor ${ok.length} soal`}</button>
-            <button className="btn-o" onClick={() => setRows(null)}>Batal</button>
+            <button type="button" className="btn" disabled={busy || !ok.length} onClick={kirim}>{busy ? 'Mengimpor…' : `Impor ${ok.length} soal`}</button>
+            <button type="button" className="btn-o" onClick={() => setRows(null)}>Batal</button>
           </div>
         </div>
       )}

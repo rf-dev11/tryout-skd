@@ -24,8 +24,8 @@ export default function Riwayat() {
     return (
       <div className="space-y-4" aria-busy="true">
         <Sk className="h-9 w-48" />
-        <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((i) => <Sk key={i} className="h-24 !rounded-3xl" />)}</div>
-        {[0, 1, 2].map((i) => <Sk key={i} className="h-28 !rounded-3xl" />)}
+        <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((i) => <Sk key={i} className="h-24 !rounded-2xl" />)}</div>
+        {[0, 1, 2].map((i) => <Sk key={i} className="h-28 !rounded-2xl" />)}
       </div>
     );
   }
@@ -36,67 +36,72 @@ export default function Riwayat() {
 
   return (
     <>
-      <h1 className="text-3xl font-medium tracking-tight">Riwayat nilai</h1>
-      <p className="mt-1 text-sm text-ink/75">Semua tryout dan latihan yang sudah kamu selesaikan. Buka kembali untuk melihat pembahasan.</p>
+      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Riwayat nilai</h1>
+      <p className="mt-1 text-sm text-muted">Semua tryout dan latihan yang sudah kamu selesaikan. Buka kembali untuk melihat pembahasan.</p>
 
       {list.length === 0 ? (
         <div className="card mt-6">
-          <p>Belum ada riwayat.</p>
-          <p className="mt-1 text-sm text-ink/75">Nilai muncul di sini setelah kamu menyelesaikan tryout atau latihan.</p>
+          <p className="font-semibold text-ink">Belum ada riwayat.</p>
+          <p className="mt-1 text-sm text-muted">Nilai muncul di sini setelah kamu menyelesaikan tryout atau latihan.</p>
           <Link href="/dashboard" className="btn mt-4">Mulai dari dashboard</Link>
         </div>
       ) : (
         <>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {[
-              ['bg-sun', 'Selesai dikerjakan', list.length],
-              ['bg-lilac', 'Nilai tryout tertinggi', terbaik ?? '-'],
-              ['bg-sky', 'Nilai tryout terakhir', uji[0]?.score_total ?? '-'],
-            ].map(([bg, label, val]) => (
-              <div key={label} className={`rounded-3xl border border-ink p-4 ${bg}`}>
-                <p className="text-sm">{label}</p>
-                <p className="mt-1 text-3xl font-medium sm:text-4xl">{val}</p>
+              ['Selesai dikerjakan', list.length],
+              ['Nilai tryout tertinggi', terbaik ?? '-'],
+              ['Nilai tryout terakhir', uji[0]?.score_total ?? '-'],
+            ].map(([label, val]) => (
+              <div key={label} className="card !p-4 sm:!p-5">
+                <p className="text-xs font-medium text-muted">{label}</p>
+                <p className="tnum mt-1 font-serif text-3xl font-medium text-ink sm:text-4xl">{val}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-5 flex flex-wrap gap-2">
             {FILTER.map(([k, label]) => (
-              <button key={k} className={f === k ? 'btn' : 'btn-o'} onClick={() => setF(k)}>{label}</button>
+              <button key={k} type="button" className={f === k ? 'btn' : 'btn-o'} onClick={() => setF(k)}>{label}</button>
             ))}
           </div>
 
           <ul className="mt-4 space-y-3">
-            {tampil.length === 0 && <li className="text-sm text-ink/75">Belum ada riwayat untuk pilihan ini.</li>}
+            {tampil.length === 0 && <li className="text-sm text-muted">Belum ada riwayat untuk pilihan ini.</li>}
             {tampil.map((a) => {
               const skor = { TWK: a.score_twk, TIU: a.score_tiu, TKP: a.score_tkp };
               const kats = (a.kategori || Object.keys(SKD.kategori)).filter((k) => SKD.kategori[k]);
               const lolos = kats.length > 0 && kats.every((k) => skor[k] >= SKD.kategori[k].ambang);
               return (
-                <li key={a.id} className="card !p-4">
+                <li key={a.id} className="card !p-4 sm:!p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-ink/75">
+                      <p className="text-xs text-muted">
                         {a.mode === 'latihan' ? `Latihan ${a.subtes}` : 'Tryout'}, {tgl(a.finished_at)}
                       </p>
-                      <p className="mt-0.5 font-medium leading-snug">{a.title}</p>
-                      {a.paket && <p className="truncate text-sm text-ink/75">{a.paket}</p>}
+                      <p className="mt-0.5 font-semibold leading-snug text-ink">{a.title}</p>
+                      {a.paket && <p className="truncate text-sm text-muted">{a.paket}</p>}
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-3xl font-medium leading-none">{a.score_total}</p>
-                      <p className="mt-1 text-xs text-ink/75">{a.mode === 'latihan' ? 'skor' : 'total'}</p>
+                      <p className="tnum font-serif text-3xl font-medium leading-none text-ink">{a.score_total}</p>
+                      <p className="mt-1 text-xs text-muted">{a.mode === 'latihan' ? 'skor' : 'total'}</p>
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5 text-xs font-medium">
-                      {a.mode === 'tryout' && kats.map((k) => (
-                        <span key={k} className={`rounded-lg border border-ink px-2 py-1 ${skor[k] >= SKD.kategori[k].ambang ? 'bg-ink text-white' : 'bg-white'}`}>
-                          {k} {skor[k]}
-                        </span>
-                      ))}
-                      {a.mode === 'tryout' && lolos && <span className="rounded-lg border border-ink bg-sky px-2 py-1">Memenuhi ambang batas</span>}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3">
+                    <div className="tnum flex flex-wrap gap-1.5 text-xs font-semibold">
+                      {a.mode === 'tryout' && kats.map((k) => {
+                        const ok = skor[k] >= SKD.kategori[k].ambang;
+                        return (
+                          <span key={k} className={`rounded-md border px-2 py-0.5 ${ok ? 'border-frame bg-frame text-white' : 'border-rule bg-subtle text-ink'}`}>
+                            {k} {skor[k]}
+                          </span>
+                        );
+                      })}
+                      {a.mode === 'tryout' && lolos && (
+                        <span className="rounded-md border border-forestEdge bg-forestSoft px-2 py-0.5 text-forest">Memenuhi ambang batas</span>
+                      )}
                     </div>
-                    <Link href={`/hasil/${a.id}`} className="btn-o w-full sm:w-auto">Lihat nilai dan pembahasan</Link>
+                    <Link href={`/hasil/${a.id}`} className="btn-o w-full sm:w-auto">Nilai dan pembahasan</Link>
                   </div>
                 </li>
               );

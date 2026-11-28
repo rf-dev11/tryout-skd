@@ -7,9 +7,9 @@ import { Sk } from '@/components/Skeleton';
 
 const tgl = (s) => new Date(s).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 const BADGE = {
-  pending: { label: 'Menunggu', cls: 'bg-sun text-ink' },
-  approved: { label: 'Disetujui', cls: 'bg-sky text-ink' },
-  rejected: { label: 'Ditolak', cls: 'bg-paper text-ink' },
+  pending: { label: 'Menunggu', cls: 'border-amberEdge bg-amberSoft text-amber' },
+  approved: { label: 'Disetujui', cls: 'border-forestEdge bg-forestSoft text-forest' },
+  rejected: { label: 'Ditolak', cls: 'border-crimsonEdge bg-crimsonSoft text-crimson' },
 };
 
 export default function AdminPesanan() {
@@ -58,10 +58,10 @@ export default function AdminPesanan() {
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-medium">Pesanan paket</h2>
-            <p className="mt-1 text-sm text-ink/75">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
+            <h1 className="font-serif text-2xl font-medium text-ink">Pesanan paket</h1>
+            <p className="mt-1 text-sm text-muted">Cek bukti pembayaran QRIS dari peserta, lalu setujui untuk mengaktifkan paket secara otomatis.</p>
           </div>
-          <button className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>Muat ulang</button>
+          <button type="button" className="btn-o" onClick={() => load().catch((e) => toast(e.message, 'error'))}>Muat ulang</button>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -73,8 +73,9 @@ export default function AdminPesanan() {
           ].map(([k, label]) => (
             <button
               key={k}
+              type="button"
               onClick={() => setFilter(k)}
-              className={`rounded-full border border-ink px-4 py-1.5 text-sm font-medium ${filter === k ? 'bg-ink text-white' : 'bg-white hover:bg-ink/5'}`}
+              className={filter === k ? 'btn' : 'btn-o'}
             >
               {label}
             </button>
@@ -82,9 +83,9 @@ export default function AdminPesanan() {
         </div>
       </section>
 
-      {orders === null && [0, 1].map((i) => <Sk key={i} className="h-44 !rounded-3xl" />)}
+      {orders === null && [0, 1].map((i) => <Sk key={i} className="h-44 !rounded-2xl" />)}
       {orders !== null && shown.length === 0 && (
-        <p className="card text-sm text-ink/75">
+        <p className="card text-sm text-muted">
           {filter === 'pending' ? 'Belum ada pesanan baru yang menunggu verifikasi.' : 'Belum ada data pesanan pada kategori ini.'}
         </p>
       )}
@@ -97,12 +98,12 @@ export default function AdminPesanan() {
             <article key={o.id} className="card grid gap-5 sm:grid-cols-[180px_1fr]">
               <div>
                 {o.proof_signed_url ? (
-                  <a href={o.proof_signed_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-ink bg-paper">
+                  <a href={o.proof_signed_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-rule bg-paper">
                     <img src={o.proof_signed_url} alt="Bukti bayar" width={180} height={240} className="aspect-[3/4] w-full object-contain" />
-                    <span className="block border-t border-ink/15 py-1.5 text-center text-xs font-medium text-flame">Buka ukuran penuh</span>
+                    <span className="block border-t border-rule py-1.5 text-center text-xs font-semibold text-cobalt">Buka ukuran penuh</span>
                   </a>
                 ) : (
-                  <div className="flex aspect-[3/4] items-center justify-center rounded-2xl border border-dashed border-ink/30 text-xs text-ink/75">
+                  <div className="flex aspect-[3/4] items-center justify-center rounded-xl border border-dashed border-edge text-xs text-muted">
                     Tidak ada gambar
                   </div>
                 )}
@@ -112,28 +113,28 @@ export default function AdminPesanan() {
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-semibold">{o.classes?.title || 'Paket'}</h3>
+                      <h2 className="font-serif text-xl font-medium text-ink">{o.classes?.title || 'Paket'}</h2>
                       {o.classes && <span className="chip">{paketLabel(o.classes)}</span>}
                     </div>
-                    <span className={`chip ${st.cls}`}>{st.label}</span>
+                    <span className={`rounded-md border px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
                   </div>
 
-                  <p className="text-lg font-semibold text-flame">{rupiah(o.amount)}</p>
-                  <div className="text-sm text-ink/80">
-                    <p><strong>Pembeli:</strong> {o.profiles?.full_name || '-'} ({o.profiles?.email || '-'})</p>
-                    <p><strong>Dikirim:</strong> {tgl(o.created_at)}</p>
-                    {o.reviewed_at && <p><strong>Diproses:</strong> {tgl(o.reviewed_at)}</p>}
-                    {o.note && <p className="mt-1 rounded-xl border border-ink/15 bg-paper px-3 py-2"><strong>Catatan pembeli:</strong> {o.note}</p>}
-                    {o.admin_note && <p className="mt-1 rounded-xl border border-ink/15 bg-sun/40 px-3 py-2"><strong>Catatan admin:</strong> {o.admin_note}</p>}
+                  <p className="tnum text-lg font-bold text-cobalt">{rupiah(o.amount)}</p>
+                  <div className="space-y-0.5 text-sm text-ink">
+                    <p><span className="font-medium text-muted">Pembeli:</span> {o.profiles?.full_name || '-'} ({o.profiles?.email || '-'})</p>
+                    <p><span className="font-medium text-muted">Dikirim:</span> {tgl(o.created_at)}</p>
+                    {o.reviewed_at && <p><span className="font-medium text-muted">Diproses:</span> {tgl(o.reviewed_at)}</p>}
+                    {o.note && <p className="mt-2 rounded-xl border border-rule bg-paper px-3 py-2"><strong>Catatan pembeli:</strong> {o.note}</p>}
+                    {o.admin_note && <p className="mt-2 rounded-xl border border-amberEdge bg-amberSoft px-3 py-2 text-amber"><strong>Catatan admin:</strong> {o.admin_note}</p>}
                   </div>
                 </div>
 
                 {o.status === 'pending' && (
                   <div className="flex flex-wrap gap-2">
-                    <button className="btn" disabled={busy} onClick={() => proses(o, 'approve')}>
+                    <button type="button" className="btn" disabled={busy} onClick={() => proses(o, 'approve')}>
                       {busy ? 'Memproses…' : 'Setujui & aktifkan'}
                     </button>
-                    <button className="btn-o" disabled={busy} onClick={() => proses(o, 'reject')}>
+                    <button type="button" className="btn-o" disabled={busy} onClick={() => proses(o, 'reject')}>
                       Tolak
                     </button>
                   </div>

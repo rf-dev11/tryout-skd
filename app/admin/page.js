@@ -10,7 +10,6 @@ import { Sk } from '@/components/Skeleton';
 
 const crud = (t, method, body, qs = '') => api(`/api/admin/crud/${t}${qs}`, { method, body });
 
-// Jenis item yang boleh ditambahkan di tiap jenis paket. Paket bacaan memakai halaman bacaan.
 const ITEM = { tryout: ['tryout'], campuran: ['tryout', 'latihan'], topik: ['latihan', 'tryout'], bacaan: [] };
 const NAMA_ITEM = { tryout: 'Tryout berwaktu', latihan: 'Latihan tanpa waktu' };
 
@@ -19,7 +18,7 @@ export default function AdminPaket() {
   const [tryouts, setTryouts] = useState([]);
   const [bacaan, setBacaan] = useState([]);
   const [baru, setBaru] = useState(false);
-  const [edit, setEdit] = useState(null); // id paket yang sedang diubah
+  const [edit, setEdit] = useState(null);
   const [tt, setTt] = useState({});
   const [busy, setBusy] = useState(false);
 
@@ -35,7 +34,6 @@ export default function AdminPaket() {
   };
   useEffect(() => { load().catch((e) => toast(e.message, 'error')); }, []);
 
-  // Jalankan aksi, tahan tombol selama berjalan (mencegah klik ganda di koneksi lambat), lalu muat ulang.
   const act = async (fn, sukses) => {
     if (busy) return false;
     setBusy(true);
@@ -64,11 +62,11 @@ export default function AdminPaket() {
     <div className="space-y-6">
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-medium">Paket</h2>
-          {!baru && <button className="btn" onClick={() => { setBaru(true); setEdit(null); }}>Tambah paket</button>}
+          <h1 className="font-serif text-2xl font-medium text-ink">Paket dan tryout</h1>
+          {!baru && <button type="button" className="btn" onClick={() => { setBaru(true); setEdit(null); }}>Tambah paket</button>}
         </div>
         {baru && (
-          <div className="mt-4 border-t border-ink/15 pt-4">
+          <div className="mt-4 border-t border-rule pt-4">
             <PaketForm
               submitText="Buat paket"
               onCancel={() => setBaru(false)}
@@ -81,8 +79,8 @@ export default function AdminPaket() {
         )}
       </section>
 
-      {classes === null && [0, 1].map((i) => <Sk key={i} className="h-48 !rounded-3xl" />)}
-      {classes?.length === 0 && <p className="text-sm text-ink/75">Belum ada paket. Klik Tambah paket untuk memulai.</p>}
+      {classes === null && [0, 1].map((i) => <Sk key={i} className="h-48 !rounded-2xl" />)}
+      {classes?.length === 0 && <p className="text-sm text-muted">Belum ada paket. Klik Tambah paket untuk memulai.</p>}
 
       {classes?.map((c) => {
         const items = tryouts.filter((t) => t.class_id === c.id);
@@ -92,7 +90,7 @@ export default function AdminPaket() {
           <section key={c.id} className="card">
             {edit === c.id ? (
               <div>
-                <h3 className="mb-4 text-xl font-medium">Ubah paket</h3>
+                <h2 className="mb-4 font-serif text-xl font-medium text-ink">Ubah paket</h2>
                 <PaketForm
                   initial={c}
                   submitText="Simpan perubahan"
@@ -107,20 +105,21 @@ export default function AdminPaket() {
             ) : (
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex min-w-0 flex-1 gap-4">
-                  {c.banner_url && <img src={c.banner_url} alt="" className="hidden aspect-[16/9] w-40 shrink-0 rounded-2xl border border-ink object-cover sm:block" />}
+                  {c.banner_url && <img src={c.banner_url} alt={c.title} width={160} height={90} className="hidden aspect-[16/9] w-40 shrink-0 rounded-xl border border-rule object-cover sm:block" />}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-xl font-medium">{c.title}</h3>
+                      <h2 className="font-serif text-xl font-medium text-ink">{c.title}</h2>
                       <span className="chip">{paketLabel(c)}</span>
-                      {!c.is_active && <span className="rounded-lg border border-ink bg-sun px-2.5 py-1 text-xs font-medium">Disembunyikan dari beranda</span>}
+                      {!c.is_active && <span className="rounded-md border border-amberEdge bg-amberSoft px-2.5 py-0.5 text-xs font-semibold text-amber">Disembunyikan dari beranda</span>}
                     </div>
-                    {c.description && <p className="mt-1 text-sm text-ink/75">{c.description}</p>}
+                    {c.description && <p className="mt-1 text-sm text-muted">{c.description}</p>}
                     <div className="mt-2"><Price price={c.price} original={c.original_price} size="sm" /></div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn-o" disabled={busy} onClick={() => { setEdit(c.id); setBaru(false); }}>Ubah</button>
+                  <button type="button" className="btn-o" disabled={busy} onClick={() => { setEdit(c.id); setBaru(false); }}>Ubah</button>
                   <button
+                    type="button"
                     className="btn-o" disabled={busy}
                     onClick={async () => (await ask(
                       c.is_active ? `Sembunyikan "${c.title}" dari beranda? Peserta yang sudah punya akses tetap bisa memakainya.` : `Tampilkan "${c.title}" di beranda supaya bisa dibeli?`,
@@ -129,6 +128,7 @@ export default function AdminPaket() {
                     {c.is_active ? 'Sembunyikan' : 'Tampilkan'}
                   </button>
                   <button
+                    type="button"
                     className="btn-o" disabled={busy}
                     onClick={async () => (await confirmBox(`Hapus paket "${c.title}" beserta semua isi dan soalnya?`, { danger: true })) && act(() => crud('classes', 'DELETE', undefined, `?id=${c.id}`))}
                   >
@@ -139,26 +139,29 @@ export default function AdminPaket() {
             )}
 
             {c.package_type === 'bacaan' ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-4">
-                <p className="text-sm text-ink/70">{nBacaan} bacaan di paket ini.</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+                <p className="text-sm text-muted">{nBacaan} bacaan di paket ini.</p>
                 <Link href={`/admin/bacaan/${c.id}`} className="btn">Kelola bacaan</Link>
               </div>
             ) : (
               <>
-                <div className="mt-4 divide-y divide-ink/10 border-t border-ink/15">
-                  {items.length === 0 && <p className="py-3 text-sm text-ink/75">Belum ada isi.</p>}
+                <div className="mt-4 divide-y divide-rule border-t border-rule">
+                  {items.length === 0 && <p className="py-3 text-sm text-muted">Belum ada isi.</p>}
                   {items.map((t) => (
                     <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <div>
-                        <p className="font-semibold">
+                        <p className="font-semibold text-ink">
                           {t.title}
-                          <span className={`ml-2 rounded-md border border-ink px-1.5 py-0.5 align-middle text-xs font-medium ${t.kind === 'latihan' ? 'bg-sky' : 'bg-sun'}`}>{t.kind === 'latihan' ? 'Latihan' : 'Tryout'}</span>
+                          <span className={`ml-2 rounded-md border px-2 py-0.5 align-middle text-xs font-medium ${t.kind === 'latihan' ? 'border-edge bg-subtle text-ink' : 'border-amberEdge bg-amberSoft text-amber'}`}>
+                            {t.kind === 'latihan' ? 'Latihan' : 'Tryout'}
+                          </span>
                         </p>
-                        <p className="text-sm text-ink/75">{t.kind === 'latihan' ? 'Tanpa batas waktu' : `${t.duration_minutes} menit`}, {t.is_published ? 'terbit' : 'draf'}</p>
+                        <p className="text-sm text-muted">{t.kind === 'latihan' ? 'Tanpa batas waktu' : `${t.duration_minutes} menit`}, {t.is_published ? 'terbit' : 'draf'}</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Link href={`/admin/soal/${t.id}`} className="btn">Kelola soal</Link>
                         <button
+                          type="button"
                           className="btn-o" disabled={busy}
                           onClick={async () => (await ask(
                             t.is_published ? `Jadikan "${t.title}" draf? Peserta tidak bisa lagi membukanya.` : `Terbitkan "${t.title}"? Peserta yang punya akses paket ini langsung bisa mengerjakannya.`,
@@ -167,6 +170,7 @@ export default function AdminPaket() {
                           {t.is_published ? 'Jadikan draf' : 'Terbitkan'}
                         </button>
                         <button
+                          type="button"
                           className="btn-o" disabled={busy}
                           onClick={async () => (await confirmBox(`Hapus "${t.title}" beserta soalnya?`, { danger: true })) && act(() => crud('tryouts', 'DELETE', undefined, `?id=${t.id}`))}
                         >
@@ -200,6 +204,7 @@ export default function AdminPaket() {
                     </div>
                   )}
                   <button
+                    type="button"
                     className="btn shrink-0" disabled={busy || !fi.title.trim()}
                     onClick={() => act(async () => {
                       await crud('tryouts', 'POST', {

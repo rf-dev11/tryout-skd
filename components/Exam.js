@@ -25,7 +25,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
   const [left, setLeft] = useState(0);
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
-  const offset = useRef(0); // selisih jam server dan jam perangkat
+  const offset = useRef(0);
   const endsAt = useRef(0);
   const sheetTriggerRef = useRef(null);
   const sheetCloseRef = useRef(null);
@@ -68,16 +68,16 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
     setBusy(true);
     try {
       await api(`/api/attempt/${d.attempt_id}/finish`, { method: 'POST' });
-      loadMe({ force: true }).catch(() => {}); // dashboard dan riwayat langsung memuat nilai terbaru
+      loadMe({ force: true }).catch(() => {});
       router.replace(`/hasil/${d.attempt_id}`);
     } catch (e) {
       toast(e.message, 'error');
       setBusy(false);
     }
-  }, [d]);
+  }, [d, router]);
 
   useEffect(() => {
-    if (!d || latihan) return;
+    if (!d || latihan) return undefined;
     const t = setInterval(() => {
       const s = Math.max(0, Math.floor((endsAt.current - (Date.now() + offset.current)) / 1000));
       setLeft(s);
@@ -100,7 +100,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
 
   const pick = async (q, o) => {
     if (latihan) {
-      if (ans[q.id]) return; // jawaban latihan terkunci
+      if (ans[q.id]) return;
       setAns((a) => ({ ...a, [q.id]: o.id }));
       try {
         const r = await api(`/api/attempt/${d.attempt_id}/answer`, { method: 'POST', body: { question_id: q.id, option_id: o.id } });
@@ -112,7 +112,7 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       }
       return;
     }
-    const next = ans[q.id] === o.id ? null : o.id; // klik lagi untuk membatalkan
+    const next = ans[q.id] === o.id ? null : o.id;
     setAns((a) => {
       const n = { ...a };
       if (next) n[q.id] = next;
@@ -127,7 +127,6 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
 
   useEffect(() => { window.scrollTo({ top: 0 }); }, [i]);
 
-  // Tidak menunggu data akun: halaman mulai langsung tampil, judul menyusul dari simpanan.
   const info = me?.classes.flatMap((c) => c.tryouts).find((t) => t.id === id);
   const nSoal = info ? totalSoal(info.counts) : null;
   const rincian = info?.counts ? Object.keys(SKD.kategori).filter((k) => info.counts[k] > 0).map((k) => `${info.counts[k]} ${k}`).join(', ') : '';
@@ -135,38 +134,43 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
   if (!d) {
     return (
       <div className="auth-wrap">
-       <div className="w-full max-w-xl">
-        <div className="card !p-6 sm:!p-8">
-        <p className="text-lg font-medium tracking-tight text-flame">OneShoot ASN</p>
-        <h1 className="mt-1 text-3xl font-medium tracking-tight">{info?.title || (me ? 'Tryout SKD' : '…')}{latihan && `, latihan ${subtes}`}</h1>
-        <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-ink/75">
-          {latihan ? (
-            <>
-              <li>{SKD.kategori[subtes].nama}, tanpa batas waktu.</li>
-              <li>Kunci dan pembahasan langsung muncul setelah kamu memilih. Jawaban tidak bisa diubah.</li>
-              <li>Latihan tidak masuk ranking.</li>
-            </>
-          ) : (
-            <>
-              <li>{nSoal ? `${nSoal} soal: ${rincian}.` : `${SKD.total} soal: ${SKD.kategori.TWK.jumlah} TWK, ${SKD.kategori.TIU.jumlah} TIU, ${SKD.kategori.TKP.jumlah} TKP.`}</li>
-              <li>Waktu {info?.duration_minutes || SKD.durasi} menit. Timer tetap berjalan walau halaman ditutup.</li>
-              <li>Jawaban tersimpan otomatis. Klik pilihan yang sama lagi untuk membatalkan. Tandai soal yang masih ragu dengan tombol Ragu-ragu.</li>
-            </>
-          )}
-        </ul>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button className="btn" disabled={busy} onClick={start}>{busy ? 'Menyiapkan…' : 'Mulai atau lanjutkan'}</button>
-          <button className="btn-o" onClick={() => router.push('/dashboard')}>Kembali</button>
+        <div className="w-full max-w-xl">
+          <div className="sheet sm:!p-8">
+            <div className="flex items-center gap-2 border-b border-rule pb-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cobalt text-xs font-bold text-white">OS</span>
+              <span className="font-serif text-lg font-medium text-ink">OneShoot ASN</span>
+            </div>
+            <h1 className="mt-5 font-serif text-3xl font-medium tracking-tight text-ink">
+              {info?.title || (me ? 'Tryout SKD' : '…')}{latihan && `, latihan ${subtes}`}
+            </h1>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
+              {latihan ? (
+                <>
+                  <li>{SKD.kategori[subtes].nama}, tanpa batas waktu.</li>
+                  <li>Kunci dan pembahasan langsung muncul setelah kamu memilih. Jawaban tidak bisa diubah.</li>
+                  <li>Latihan tidak masuk ranking.</li>
+                </>
+              ) : (
+                <>
+                  <li>{nSoal ? `${nSoal} soal: ${rincian}.` : `${SKD.total} soal: ${SKD.kategori.TWK.jumlah} TWK, ${SKD.kategori.TIU.jumlah} TIU, ${SKD.kategori.TKP.jumlah} TKP.`}</li>
+                  <li>Waktu {info?.duration_minutes || SKD.durasi} menit. Timer tetap berjalan walau halaman ditutup.</li>
+                  <li>Jawaban tersimpan otomatis. Klik pilihan yang sama lagi untuk membatalkan. Tandai soal ragu dengan tombol Ragu-ragu.</li>
+                </>
+              )}
+            </ul>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <button type="button" className="btn" disabled={busy} onClick={start}>{busy ? 'Menyiapkan…' : 'Mulai atau lanjutkan'}</button>
+              <button type="button" className="btn-o" onClick={() => router.push('/dashboard')}>Kembali ke dashboard</button>
+            </div>
+          </div>
         </div>
-        </div>
-       </div>
       </div>
     );
   }
 
   const qs = d.questions;
   const q = qs[i];
-  if (!q) return <p className="p-8 text-sm">Belum ada soal{latihan ? ` ${subtes}` : ''} di tryout ini.</p>;
+  if (!q) return <p className="p-8 text-sm text-muted">Belum ada soal{latihan ? ` ${subtes}` : ''} di tryout ini.</p>;
   const done = Object.keys(ans).length;
   const nRagu = qs.filter((x) => ragu[x.id]).length;
   const f = fb[q.id];
@@ -174,67 +178,69 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
 
   const benar = (x) => fb[x.id] && ans[x.id] && fb[x.id].pts[ans[x.id]] === maxPts(fb[x.id]);
   const cell = (x) => {
-    if (ragu[x.id]) return 'bg-sun text-ink';
-    if (latihan && fb[x.id]) return benar(x) ? 'bg-ink text-white' : 'bg-flame/25 line-through';
-    return ans[x.id] ? 'bg-ink text-white' : 'bg-white';
+    if (ragu[x.id]) return 'border-amberEdge bg-amberSoft text-amber';
+    if (latihan && fb[x.id]) return benar(x) ? 'border-forestEdge bg-forestSoft text-forest' : 'border-crimsonEdge bg-crimsonSoft text-crimson line-through';
+    return ans[x.id] ? 'border-frame bg-frame text-white' : 'border-edge bg-white text-ink';
   };
 
   const daftarSoal = (pilih) => (
     <>
-          {Object.keys(SKD.kategori).map((k) => {
-            const items = qs.map((x, n) => [x, n]).filter(([x]) => x.category === k);
-            if (!items.length) return null;
-            return (
-              <div key={k} className="mb-4">
-                <p className="mb-2 text-sm font-medium">{k}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {items.map(([x, n]) => (
-                    <button
-                      key={x.id}
-                      onClick={() => pilih(n)}
-                      className={`h-11 w-11 rounded-xl border border-ink text-sm ${cell(x)} ${n === i ? 'outline outline-2 outline-offset-2 outline-flame' : ''}`}
-                    >
-                      {n + 1}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-ink/15 pt-3 text-xs">
-            {latihan ? (
-              <>
-                <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded border border-ink bg-ink" />Tepat</span>
-                <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded border border-ink bg-flame/25" />Kurang tepat</span>
-              </>
-            ) : (
-              <>
-                <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded border border-ink bg-ink" />Terjawab</span>
-                <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded border border-ink bg-sun" />Ragu-ragu</span>
-              </>
-            )}
-            <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded border border-ink bg-white" />Belum dijawab</span>
+      {Object.keys(SKD.kategori).map((k) => {
+        const items = qs.map((x, n) => [x, n]).filter(([x]) => x.category === k);
+        if (!items.length) return null;
+        return (
+          <div key={k} className="mb-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{k}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {items.map(([x, n]) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  onClick={() => pilih(n)}
+                  className={`tnum h-11 w-11 rounded-lg border text-sm font-medium ${cell(x)} ${n === i ? 'ring-2 ring-cobalt ring-offset-2' : ''}`}
+                >
+                  {n + 1}
+                </button>
+              ))}
+            </div>
           </div>
+        );
+      })}
+      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-rule pt-3 text-xs text-muted">
+        {latihan ? (
+          <>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded border border-forestEdge bg-forestSoft" />Tepat</span>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded border border-crimsonEdge bg-crimsonSoft" />Kurang tepat</span>
+          </>
+        ) : (
+          <>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded border border-frame bg-frame" />Terjawab</span>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded border border-amberEdge bg-amberSoft" />Ragu-ragu</span>
+          </>
+        )}
+        <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded border border-edge bg-white" />Belum dijawab</span>
+      </div>
     </>
   );
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 bg-frame text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4">
+    <div className="min-h-screen bg-paper">
+      <header className="sticky top-0 z-10 border-b border-white/15 bg-frame text-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{d.tryout.title}{latihan && `, latihan ${subtes}`}</p>
-            <p className="text-xs text-white/65">
+            <p className="truncate text-sm font-semibold">{d.tryout.title}{latihan && `, latihan ${subtes}`}</p>
+            <p className="tnum text-xs text-slate-300">
               {done} dari {qs.length} soal terjawab{nRagu > 0 && `, ${nRagu} ragu-ragu`}
             </p>
           </div>
           {!latihan && (
-            <div className={`rounded-xl px-2.5 py-1 font-mono text-lg font-bold sm:px-3.5 sm:text-xl ${left < 300 ? 'bg-flame text-white' : 'bg-sun text-ink'}`}>
+            <div className={`tnum rounded-lg border px-3 py-1 text-base font-bold sm:px-3.5 sm:text-lg ${left < 300 ? 'border-crimsonEdge bg-crimson text-white' : 'border-amberEdge bg-amberSoft text-amber'}`}>
               {fmt(left)}
             </div>
           )}
           <button
-            className="btn !px-3 sm:!px-4"
+            type="button"
+            className="btn !border-white !bg-white !px-3.5 !text-ink hover:!bg-paper"
             disabled={busy}
             onClick={async () => {
               const info = [];
@@ -249,42 +255,52 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-4 px-3 py-3 pb-28 sm:px-4 sm:py-4 lg:grid-cols-[1fr_300px] lg:pb-4">
+      <main className="mx-auto grid max-w-6xl gap-5 px-3 py-4 pb-28 sm:px-6 sm:py-6 lg:grid-cols-[1fr_320px] lg:pb-8">
         <section className="card">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm text-ink/75">{SKD.kategori[q.category].nama}, soal {i + 1} dari {qs.length}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+            <p className="tnum text-sm font-medium text-muted">
+              {SKD.kategori[q.category].nama} &middot; Soal <strong className="text-ink">{i + 1}</strong> dari {qs.length}
+            </p>
             {!latihan && (
-              <button className={`${ragu[q.id] ? 'btn' : 'btn-o'} shrink-0 !px-3`} onClick={() => toggleRagu(q.id)}>
+              <button
+                type="button"
+                className={`${ragu[q.id] ? 'rounded-lg border border-amberEdge bg-amberSoft px-3 py-1.5 text-sm font-semibold text-amber' : 'btn-o !px-3'} shrink-0`}
+                onClick={() => toggleRagu(q.id)}
+              >
                 {ragu[q.id] ? 'Batal ragu' : 'Ragu-ragu'}
               </button>
             )}
           </div>
-          {q.body && <p className="mt-3 whitespace-pre-wrap leading-relaxed">{q.body}</p>}
-          {q.image_url && <img src={q.image_url} alt="Gambar soal" width={640} height={384} className="mt-3 h-auto max-h-96 w-auto max-w-full rounded-2xl border border-ink/20" />}
 
-          <div className="mt-5 space-y-2">
+          {q.body && <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-ink">{q.body}</p>}
+          {q.image_url && <img src={q.image_url} alt="Gambar soal" width={640} height={384} className="mt-4 h-auto max-h-96 w-auto max-w-full rounded-xl border border-rule" />}
+
+          <div className="mt-5 space-y-2.5">
             {q.options.map((o) => {
               const on = ans[q.id] === o.id;
               const max = f ? maxPts(f) : 0;
               const kunci = !!f && max > 0 && f.pts[o.id] === max;
               const warna = latihan && f
-                ? kunci ? 'bg-ink text-white' : on ? 'bg-lilac' : ''
-                : on ? 'bg-ink text-white' : 'hover:bg-sun/30';
-              const putih = warna.includes('text-white');
+                ? kunci ? 'border-forestEdge bg-forestSoft text-ink' : on ? 'border-crimsonEdge bg-crimsonSoft text-ink' : 'border-edge bg-white'
+                : on ? 'border-frame bg-frame text-white' : 'border-edge bg-white text-ink hover:border-ink hover:bg-subtle';
+              const dark = warna.includes('text-white');
               return (
                 <button
                   key={o.id}
+                  type="button"
                   disabled={locked}
                   onClick={() => pick(q, o)}
-                  className={`flex min-h-12 w-full items-start gap-3 rounded-2xl border border-ink p-3 text-left transition ${warna}`}
+                  className={`flex min-h-12 w-full items-start gap-3 rounded-xl border p-3.5 text-left transition ${warna}`}
                 >
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${putih ? 'border-white' : 'border-ink'}`}>{o.label}</span>
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${dark ? 'border-white/40 bg-white/15 text-white' : 'border-edge bg-subtle text-ink'}`}>
+                    {o.label}
+                  </span>
                   <span className="flex-1 space-y-2">
-                    {o.body && <span className="block whitespace-pre-wrap">{o.body}</span>}
+                    {o.body && <span className="block whitespace-pre-wrap leading-snug">{o.body}</span>}
                     {o.image_url && <img src={o.image_url} alt={`Pilihan ${o.label}`} width={320} height={192} className="h-auto max-h-48 w-auto max-w-full rounded-lg bg-white" />}
                   </span>
                   {latihan && f && (
-                    <span className="shrink-0 text-xs">
+                    <span className="shrink-0 text-xs font-semibold">
                       {on && 'Jawabanmu'}{on && kunci && ', '}{kunci && (q.category === 'TKP' ? 'Poin tertinggi' : 'Kunci')}
                       {q.category === 'TKP' && ` (${f.pts[o.id]} poin)`}
                     </span>
@@ -295,16 +311,16 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
           </div>
 
           {latihan && f && (f.explanation || f.explanation_image_url) && (
-            <div className="mt-4 rounded-2xl border border-ink bg-sky p-4 text-sm">
-              <p className="font-medium">Pembahasan</p>
-              {f.explanation && <p className="mt-1 whitespace-pre-wrap">{f.explanation}</p>}
-              {f.explanation_image_url && <img src={f.explanation_image_url} alt="Gambar pembahasan" width={640} height={320} className="mt-2 h-auto max-h-80 w-auto max-w-full rounded-xl border border-ink/20" />}
+            <div className="mt-5 rounded-xl border border-rule bg-subtle p-4 text-sm text-ink">
+              <p className="font-semibold">Pembahasan</p>
+              {f.explanation && <p className="mt-1 whitespace-pre-wrap leading-relaxed">{f.explanation}</p>}
+              {f.explanation_image_url && <img src={f.explanation_image_url} alt="Gambar pembahasan" width={640} height={320} className="mt-2 h-auto max-h-80 w-auto max-w-full rounded-xl border border-rule" />}
             </div>
           )}
 
-          <div className="mt-5 hidden items-center justify-between gap-2 lg:flex">
-            <button className="btn-o" disabled={i === 0} onClick={() => setI(i - 1)}>Sebelumnya</button>
-            <button className="btn" disabled={i === qs.length - 1} onClick={() => setI(i + 1)}>Berikutnya</button>
+          <div className="mt-6 hidden items-center justify-between gap-2 border-t border-rule pt-4 lg:flex">
+            <button type="button" className="btn-o" disabled={i === 0} onClick={() => setI(i - 1)}>Sebelumnya</button>
+            <button type="button" className="btn" disabled={i === qs.length - 1} onClick={() => setI(i + 1)}>Berikutnya</button>
           </div>
         </section>
 
@@ -314,26 +330,28 @@ export default function Exam({ id, mode = 'tryout', subtes = null }) {
       </main>
 
       {/* Ponsel: bar navigasi tetap di bawah layar */}
-      <div className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="grid grid-cols-[1fr_auto_1fr] gap-2 p-2">
-          <button className="btn-o" disabled={i === 0} onClick={() => setI(i - 1)}>Sebelumnya</button>
-          <button ref={sheetTriggerRef} className="btn-o font-mono" aria-label="Buka daftar soal" aria-expanded={sheet} onClick={() => setSheet(true)}>Soal {i + 1}/{qs.length}</button>
-          <button className="btn" disabled={i === qs.length - 1} onClick={() => setI(i + 1)}>Berikutnya</button>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div className="grid grid-cols-[1fr_auto_1fr] gap-2 p-2.5">
+          <button type="button" className="btn-o" disabled={i === 0} onClick={() => setI(i - 1)}>Sebelumnya</button>
+          <button type="button" ref={sheetTriggerRef} className="btn-o tnum font-semibold" aria-label="Buka daftar soal" aria-expanded={sheet} onClick={() => setSheet(true)}>
+            Soal {i + 1}/{qs.length}
+          </button>
+          <button type="button" className="btn" disabled={i === qs.length - 1} onClick={() => setI(i + 1)}>Berikutnya</button>
         </div>
       </div>
 
       {sheet && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/50 lg:hidden" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>
+        <div className="fixed inset-0 z-30 flex items-end bg-frame/50 lg:hidden" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Daftar soal"
-            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-ink bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border-t border-rule bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-lg font-medium">Daftar soal</p>
-              <button ref={sheetCloseRef} className="btn-o !px-3" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>Tutup</button>
+            <div className="mb-4 flex items-center justify-between border-b border-rule pb-3">
+              <p className="font-serif text-xl font-medium text-ink">Daftar soal</p>
+              <button type="button" ref={sheetCloseRef} className="btn-o !px-3" onClick={() => { setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); }}>Tutup</button>
             </div>
             {daftarSoal((n) => { setI(n); setSheet(false); requestAnimationFrame(() => sheetTriggerRef.current?.focus()); })}
           </div>

@@ -84,14 +84,14 @@ export default function Soal() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke paket</Link>
-        <h1 className="mt-1 text-3xl font-medium tracking-tight">{tryout?.title || 'Soal'}</h1>
-        <div className="mt-3 flex flex-wrap gap-3 text-sm">
+        <Link href="/admin" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke paket</Link>
+        <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-ink">{tryout?.title || 'Soal'}</h1>
+        <div className="mt-3 flex flex-wrap gap-2.5 text-sm">
           {Object.entries(SKD.kategori).filter(([k]) => cats.includes(k)).map(([k, v]) => {
             const n = qs.filter((q) => q.category === k).length;
-            const target = tryout?.kind !== 'latihan' && !only; // target jumlah soal hanya untuk tryout SKD penuh
+            const target = tryout?.kind !== 'latihan' && !only;
             return (
-              <span key={k} className={`rounded-full border border-ink px-3.5 py-1 ${target && n >= v.jumlah ? 'bg-ink text-white' : 'bg-white'}`}>
+              <span key={k} className={`tnum rounded-lg border px-3.5 py-1 font-medium ${target && n >= v.jumlah ? 'border-frame bg-frame text-white' : 'border-rule bg-white text-ink'}`}>
                 {k} {n}{target ? ` dari ${v.jumlah}` : ' soal'}
               </span>
             );
@@ -102,7 +102,7 @@ export default function Soal() {
       <ImportExcel tryoutId={id} only={only} onDone={load} />
 
       <section className="card space-y-4">
-        <h2 className="text-xl font-medium">{f.id ? 'Ubah soal' : 'Soal baru'}</h2>
+        <h2 className="font-serif text-xl font-medium text-ink">{f.id ? 'Ubah soal' : 'Soal baru'}</h2>
         <div className="sm:w-64">
           <label className="label">Kategori</label>
           <select className="input" value={f.category} onChange={(e) => setCategory(e.target.value)}>
@@ -127,9 +127,9 @@ export default function Soal() {
         <div className="space-y-3">
           <p className="label">{tkp ? 'Pilihan jawaban dan poin (1 sampai 5)' : 'Pilihan jawaban dan kunci'}</p>
           {f.options.map((o, n) => (
-            <div key={o.label} className="rounded-2xl border border-ink/25 bg-paper p-3">
+            <div key={o.label} className="rounded-xl border border-rule bg-paper p-3">
               <div className="flex flex-wrap items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink bg-sun font-bold">{o.label}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-edge bg-white font-bold text-ink">{o.label}</span>
                 <div className="min-w-0 flex-1 basis-[12rem]">
                   <input className="input" placeholder={`Teks pilihan ${o.label} (boleh kosong jika pakai gambar)`} value={o.body} onChange={(e) => setOpt(n, 'body', e.target.value)} />
                   <ImageInput value={o.image_url} onChange={(v) => setOpt(n, 'image_url', v)} />
@@ -141,8 +141,8 @@ export default function Soal() {
                     {[1, 2, 3, 4, 5].map((p) => <option key={p} value={p}>{p}</option>)}
                   </select>
                 ) : (
-                  <label className="flex items-center gap-2 pt-2 text-sm">
-                    <input type="radio" name="kunci" className="h-4 w-4 accent-flame" checked={o.points === 5} onChange={() => setKey(n)} />
+                  <label className="flex min-h-10 items-center gap-2 text-sm text-ink">
+                    <input type="radio" name="kunci" className="h-4 w-4 accent-cobalt" checked={o.points === 5} onChange={() => setKey(n)} />
                     Kunci
                   </label>
                 )}
@@ -159,8 +159,8 @@ export default function Soal() {
         </div>
 
         <div className="flex gap-3">
-          <button className="btn" disabled={saving} onClick={save}>{saving ? 'Menyimpan…' : f.id ? 'Simpan perubahan' : 'Simpan soal'}</button>
-          {f.id && <button className="btn-o" onClick={() => setF(blank(f.category))}>Batal ubah</button>}
+          <button type="button" className="btn" disabled={saving} onClick={save}>{saving ? 'Menyimpan…' : f.id ? 'Simpan perubahan' : 'Simpan soal'}</button>
+          {f.id && <button type="button" className="btn-o" onClick={() => setF(blank(f.category))}>Batal ubah</button>}
         </div>
       </section>
 
@@ -169,17 +169,17 @@ export default function Soal() {
         if (!list.length) return null;
         return (
           <section key={k} className="card">
-            <h2 className="text-xl font-medium">{k} ({list.length})</h2>
-            <div className="mt-2 divide-y divide-ink/10 border-t border-ink/15">
+            <h2 className="font-serif text-xl font-medium text-ink">{k} ({list.length})</h2>
+            <div className="mt-2 divide-y divide-rule border-t border-rule">
               {list.map((q, n) => (
-                <div key={q.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <p className="min-w-0 flex-1 truncate">
-                    <span className="mr-2 font-semibold">{n + 1}</span>
+                <div key={q.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <p className="min-w-0 flex-1 truncate text-ink">
+                    <span className="tnum mr-2 font-semibold">{n + 1}</span>
                     {(q.body || '').slice(0, 100)}{q.image_url && ' (ada gambar)'}
-                    {q.topic && <span className="ml-2 rounded-md bg-lilac px-1.5 py-0.5 text-xs">{q.topic}</span>}
+                    {q.topic && <span className="ml-2 rounded-md border border-rule bg-subtle px-1.5 py-0.5 text-xs text-ink">{q.topic}</span>}
                   </p>
-                  <button className="btn-o !py-1" onClick={() => edit(q)}>Ubah</button>
-                  <button className="btn-o !py-1" onClick={() => hapus(q)}>Hapus</button>
+                  <button type="button" className="btn-o !py-1" onClick={() => edit(q)}>Ubah</button>
+                  <button type="button" className="btn-o !py-1" onClick={() => hapus(q)}>Hapus</button>
                 </div>
               ))}
             </div>

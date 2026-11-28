@@ -14,7 +14,6 @@ export default function Ranking() {
   const [d, setD] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Ranking hanya untuk tryout berwaktu, bukan set latihan.
   const tryouts = me ? me.classes.flatMap((c) => c.tryouts).filter((t) => t.kind !== 'latihan') : [];
 
   useEffect(() => { api('/api/profil').then((r) => setInstansi(r.instansi)).catch(() => {}); }, []);
@@ -34,82 +33,89 @@ export default function Ranking() {
 
   return (
     <>
-      <h1 className="text-3xl font-medium tracking-tight">Ranking</h1>
-      <p className="mt-1 text-sm text-ink/75">Memakai nilai terbaik tiap peserta. Nilai sama diurutkan dari yang selesai lebih dulu.</p>
+      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Ranking peserta</h1>
+      <p className="mt-1 text-sm text-muted">Memakai nilai terbaik tiap peserta. Nilai sama diurutkan dari yang selesai lebih dulu.</p>
 
       {tryouts.length === 0 ? (
-        <p className="card mt-5 text-sm">Belum ada tryout yang bisa dilihat rankingnya.</p>
+        <p className="card mt-5 text-sm text-muted">Belum ada tryout yang bisa dilihat rankingnya.</p>
       ) : (
         <>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="label">Tryout</label>
-              <select className="input" value={tid} onChange={(e) => setTid(e.target.value)}>
+              <label className="label" htmlFor="rank-tryout">Tryout</label>
+              <select id="rank-tryout" className="input" value={tid} onChange={(e) => setTid(e.target.value)}>
                 {tryouts.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
               </select>
             </div>
             <div>
-              <label className="label">Instansi tujuan</label>
-              <InstansiPicker value={inst} options={instansi} onChange={setInst} emptyLabel="Semua instansi" />
+              <label className="label" htmlFor="rank-instansi">Instansi tujuan</label>
+              <InstansiPicker id="rank-instansi" value={inst} options={instansi} onChange={setInst} emptyLabel="Semua instansi" />
             </div>
           </div>
 
           {d && (
-            <div className={`card mt-4 ${loading ? 'opacity-50' : ''}`}>
-              <p className="rounded-2xl bg-sun px-4 py-3 font-medium">
+            <div className={`card mt-5 ${loading ? 'opacity-55' : ''}`}>
+              <p className="rounded-xl border border-amberEdge bg-amberSoft px-4 py-3 text-sm font-medium text-amber">
                 {d.mine
                   ? `Peringkatmu ${d.mine.rank} dari ${d.jumlah} peserta${nama ? ` yang memilih ${nama}` : ''}.`
                   : `${d.jumlah} peserta${nama ? ` memilih ${nama}` : ''}. Kamu tidak ada di daftar ini.`}
               </p>
-              <ul className="mt-3 space-y-2 md:hidden">
+
+              <ul className="mt-4 space-y-2.5 md:hidden">
                 {d.list.map((r) => (
-                  <li key={r.rank} className={`rounded-2xl border border-ink p-3 ${r.is_me ? 'bg-ink text-white' : 'bg-paper'}`}>
+                  <li key={r.rank} className={`rounded-xl border p-3.5 ${r.is_me ? 'border-frame bg-frame text-white' : 'border-rule bg-paper text-ink'}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-medium"><span className={`mr-2 inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-ink px-1.5 text-sm font-bold text-ink ${['bg-sun', 'bg-lilac', 'bg-sky'][r.rank - 1] || 'bg-white'}`}>{r.rank}</span>{r.name}{r.is_me && ' (kamu)'}</p>
-                        <p className="truncate text-xs opacity-90">{r.instansi || '-'}{inst && `, umum ${r.rank_all}`}</p>
+                        <p className="truncate font-semibold">
+                          <span className={`tnum mr-2 inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 text-xs font-bold ${r.is_me ? 'border-white/30 bg-white text-ink' : 'border-rule bg-white text-ink'}`}>
+                            {r.rank}
+                          </span>
+                          {r.name}{r.is_me && ' (kamu)'}
+                        </p>
+                        <p className={`mt-0.5 truncate text-xs ${r.is_me ? 'text-slate-300' : 'text-muted'}`}>{r.instansi || '-'}{inst && `, umum ${r.rank_all}`}</p>
                       </div>
-                      <p className="shrink-0 text-xl font-bold">{r.total}</p>
+                      <p className="tnum shrink-0 font-serif text-2xl font-medium">{r.total}</p>
                     </div>
-                    <p className="mt-1 font-mono text-xs opacity-90">TWK {r.twk} / TIU {r.tiu} / TKP {r.tkp}</p>
+                    <p className={`tnum mt-2 text-xs ${r.is_me ? 'text-slate-300' : 'text-muted'}`}>TWK {r.twk} / TIU {r.tiu} / TKP {r.tkp}</p>
                   </li>
                 ))}
-                {d.list.length === 0 && <li className="text-sm text-ink/75">Belum ada peserta yang menyelesaikan tryout ini.</li>}
+                {d.list.length === 0 && <li className="text-sm text-muted">Belum ada peserta yang menyelesaikan tryout ini.</li>}
               </ul>
-              <div className="mt-3 hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+
+              <div className="mt-4 hidden overflow-x-auto md:block">
+                <table className="tnum w-full min-w-[640px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-ink">
-                      <th className="py-2 pl-3 pr-3 font-medium">Peringkat</th>
+                    <tr className="border-b border-ink text-xs font-semibold uppercase tracking-wide text-muted">
+                      <th className="py-2.5 pl-3 pr-3">Peringkat</th>
                       <th className="pr-3">Nama</th>
                       <th className="pr-3">Instansi tujuan</th>
                       <th className="pr-3 text-right">TWK</th>
                       <th className="pr-3 text-right">TIU</th>
                       <th className="pr-3 text-right">TKP</th>
-                      <th className="text-right">Total</th>
+                      <th className="pr-3 text-right">Total</th>
                     </tr>
                   </thead>
                   <tbody>
                     {d.list.map((r) => (
-                      <tr key={r.rank} className={`border-b border-ink/10 ${r.is_me ? 'bg-sun font-medium' : ''}`}>
-                        <td className="py-2.5 pl-3 pr-3 font-bold">
-                          {r.rank}{inst && <span className="ml-1 text-xs font-normal">(umum {r.rank_all})</span>}
+                      <tr key={r.rank} className={`border-b border-rule ${r.is_me ? 'bg-amberSoft font-semibold text-ink' : 'text-ink'}`}>
+                        <td className="py-3 pl-3 pr-3 font-bold">
+                          {r.rank}{inst && <span className="ml-1 text-xs font-normal text-muted">(umum {r.rank_all})</span>}
                         </td>
                         <td className="pr-3">{r.name}{r.is_me && ' (kamu)'}</td>
-                        <td className="pr-3">{r.instansi || '-'}</td>
-                        <td className={`pr-3 text-right ${r.twk < SKD.kategori.TWK.ambang ? 'opacity-75' : ''}`}>{r.twk}</td>
-                        <td className={`pr-3 text-right ${r.tiu < SKD.kategori.TIU.ambang ? 'opacity-75' : ''}`}>{r.tiu}</td>
-                        <td className={`pr-3 text-right ${r.tkp < SKD.kategori.TKP.ambang ? 'opacity-75' : ''}`}>{r.tkp}</td>
-                        <td className="text-right font-bold">{r.total}</td>
+                        <td className="pr-3 text-muted">{r.instansi || '-'}</td>
+                        <td className={`pr-3 text-right ${r.twk < SKD.kategori.TWK.ambang ? 'text-muted' : ''}`}>{r.twk}</td>
+                        <td className={`pr-3 text-right ${r.tiu < SKD.kategori.TIU.ambang ? 'text-muted' : ''}`}>{r.tiu}</td>
+                        <td className={`pr-3 text-right ${r.tkp < SKD.kategori.TKP.ambang ? 'text-muted' : ''}`}>{r.tkp}</td>
+                        <td className="pr-3 text-right font-bold">{r.total}</td>
                       </tr>
                     ))}
                     {d.list.length === 0 && (
-                      <tr><td colSpan={7} className="py-4 text-ink/75">Belum ada peserta yang menyelesaikan tryout ini.</td></tr>
+                      <tr><td colSpan={7} className="py-5 text-muted">Belum ada peserta yang menyelesaikan tryout ini.</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-xs text-ink/75">Nilai yang redup berada di bawah ambang batas kategori. Maksimal 100 peserta teratas ditampilkan.</p>
+              <p className="mt-3 text-xs text-muted">Nilai yang redup berada di bawah ambang batas kategori. Maksimal 100 peserta teratas ditampilkan.</p>
             </div>
           )}
         </>

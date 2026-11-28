@@ -46,13 +46,13 @@ export default function AdminBacaan() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin" className="text-sm font-medium text-flame underline-offset-4 hover:underline">Kembali ke paket</Link>
-        <h1 className="mt-1 text-3xl font-medium tracking-tight">{paket?.title || 'Bacaan'}</h1>
-        <p className="mt-1 text-sm text-ink/75">Isi bacaan berupa teks, gambar, dan tautan ke berkas (misalnya PDF di Google Drive).</p>
+        <Link href="/admin" className="text-sm font-semibold text-cobalt underline-offset-4 hover:underline">Kembali ke paket</Link>
+        <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-ink">{paket?.title || 'Bacaan'}</h1>
+        <p className="mt-1 text-sm text-muted">Isi bacaan berupa teks, gambar, dan tautan ke berkas (misalnya PDF di Google Drive).</p>
       </div>
 
       <form onSubmit={save} className="card space-y-4">
-        <h2 className="text-xl font-medium">{f.id ? 'Ubah bacaan' : 'Bacaan baru'}</h2>
+        <h2 className="font-serif text-xl font-medium text-ink">{f.id ? 'Ubah bacaan' : 'Bacaan baru'}</h2>
         <div>
           <label className="label">Judul</label>
           <input className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Contoh: Rangkuman Pilar Negara" />
@@ -73,30 +73,33 @@ export default function AdminBacaan() {
       </form>
 
       <section className="card">
-        <h2 className="text-xl font-medium">Daftar bacaan ({list?.length ?? 0})</h2>
+        <h2 className="font-serif text-xl font-medium text-ink">Daftar bacaan ({list?.length ?? 0})</h2>
         {list === null && <Sk className="mt-3 h-16" />}
-        {list?.length === 0 && <p className="mt-2 text-sm text-ink/75">Belum ada bacaan.</p>}
-        <div className="mt-2 divide-y divide-ink/10 border-t border-ink/15">
+        {list?.length === 0 && <p className="mt-2 text-sm text-muted">Belum ada bacaan.</p>}
+        <div className="mt-2 divide-y divide-rule border-t border-rule">
           {list?.map((m) => (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{m.title}</p>
-                <p className="text-ink/75">{m.is_published ? 'Terbit' : 'Draf'}{m.link_url ? ', ada tautan berkas' : ''}{m.image_url ? ', ada gambar' : ''}</p>
+                <p className="font-semibold text-ink">{m.title}</p>
+                <p className="text-muted">{m.is_published ? 'Terbit' : 'Draf'}{m.link_url ? ', ada tautan berkas' : ''}{m.image_url ? ', ada gambar' : ''}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
+                  type="button"
                   className="btn-o !py-1" disabled={busy}
                   onClick={() => { setF({ id: m.id, title: m.title, body: m.body || '', image_url: m.image_url || '', link_url: m.link_url || '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                 >
                   Ubah
                 </button>
                 <button
+                  type="button"
                   className="btn-o !py-1" disabled={busy}
                   onClick={async () => (await confirmBox(m.is_published ? `Jadikan "${m.title}" draf? Peserta tidak bisa lagi membacanya.` : `Terbitkan "${m.title}" untuk peserta?`, { title: m.is_published ? 'Jadikan draf?' : 'Terbitkan bacaan?', okText: 'Ya' })) && act(() => crud('PATCH', { id: m.id, is_published: !m.is_published }))}
                 >
                   {m.is_published ? 'Jadikan draf' : 'Terbitkan'}
                 </button>
                 <button
+                  type="button"
                   className="btn-o !py-1" disabled={busy}
                   onClick={async () => (await confirmBox(`Hapus bacaan "${m.title}"?`, { danger: true })) && act(() => crud('DELETE', undefined, `?id=${m.id}`))}
                 >

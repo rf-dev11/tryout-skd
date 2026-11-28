@@ -10,12 +10,6 @@ import Price from './Price';
 import PaketBanner from './PaketBanner';
 import { Sk } from './Skeleton';
 
-const TONES = [
-  { bg: 'bg-sun', chip: 'bg-ink text-white' },
-  { bg: 'bg-lilac', chip: 'bg-sun text-ink' },
-  { bg: 'bg-sky', chip: 'bg-lilac text-ink' },
-];
-
 // Isi paket dalam kalimat singkat, sesuai jenisnya.
 function isi(p) {
   const out = [];
@@ -39,7 +33,6 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
   const [submitting, setSubmitting] = useState(false);
   const [pickedInit, setPickedInit] = useState(false);
 
-  // Di dashboard peserta: paket yang sudah dimiliki tidak ditawarkan lagi.
   const shown = list ? list.filter((p) => !owned.includes(p.id)) : null;
   const pendingSet = new Set((orders || []).filter((o) => o.status === 'pending').map((o) => o.class_id));
 
@@ -91,7 +84,6 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
       setNote('');
       return;
     }
-    // Di beranda: cek sesi dulu. Belum login -> arahkan login/daftar Google, lalu kembali ke pembelian paket ini.
     const { data } = await supabase.auth.getSession();
     if (data.session) router.push(`/tambah-paket?beli=${encodeURIComponent(p.id)}`);
     else router.push(`/login?beli=${encodeURIComponent(p.id)}`);
@@ -130,51 +122,57 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
     <div>
       {list === null && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-          {[0, 1, 2].map((i) => <Sk key={i} className="h-96 !rounded-3xl" />)}
+          {[0, 1, 2].map((i) => <Sk key={i} className="h-96 !rounded-2xl" />)}
         </div>
       )}
       {gagal && (
         <div className="card">
-          <p className="font-medium">Daftar paket belum bisa dimuat.</p>
-          <p className="mt-1 text-sm text-ink/70">Periksa koneksi internetmu, lalu coba lagi.</p>
-          <button className="btn mt-4" onClick={load}>Coba lagi</button>
+          <p className="font-semibold text-ink">Daftar paket belum bisa dimuat.</p>
+          <p className="mt-1 text-sm text-muted">Periksa koneksi internetmu, lalu coba lagi.</p>
+          <button type="button" className="btn mt-4" onClick={load}>Coba lagi</button>
         </div>
       )}
       {shown && !gagal && shown.length === 0 && (
-        <p className="card text-sm text-ink/70">
+        <p className="card text-sm text-muted">
           {owned.length > 0 ? 'Belum ada paket lain yang bisa ditambahkan saat ini.' : 'Belum ada paket yang dibuka.'} Hubungi admin jika butuh info terbaru.
         </p>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {shown?.map((p, n) => {
-          const tone = TONES[n % TONES.length];
+        {shown?.map((p) => {
           const isPending = buyer && pendingSet.has(p.id);
+          const selected = pick?.id === p.id;
           return (
             <article
               key={p.id}
-              className={`flex flex-col overflow-hidden rounded-3xl border border-ink shadow-[4px_4px_0_0_#1c1c1c] ${tone.bg} ${pick?.id === p.id ? 'outline outline-2 outline-offset-2 outline-ink' : ''}`}
+              className={`flex flex-col overflow-hidden rounded-2xl border bg-paper transition ${
+                selected ? 'border-cobalt ring-2 ring-cobalt/30' : 'border-rule hover:border-edge'
+              }`}
             >
-              <PaketBanner p={p} tone={tone} />
-              <div className="flex flex-1 flex-col p-5">
-                <span className={`chip self-start border-ink ${tone.chip}`}>{paketLabel(p)}</span>
-                <h3 className="mt-3 text-xl font-medium leading-snug">{p.title}</h3>
-                {p.description && <p className="mt-1 text-sm text-ink/75">{p.description}</p>}
-                <ul className="mt-3 flex-1 space-y-1 text-sm">
+              <PaketBanner p={p} />
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="chip">{paketLabel(p)}</span>
+                </div>
+                <h3 className="mt-3 font-serif text-xl font-medium leading-snug text-ink">{p.title}</h3>
+                {p.description && <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.description}</p>}
+                <ul className="mt-4 flex-1 space-y-1.5 border-t border-rule pt-4 text-sm text-ink">
                   {isi(p).map((x) => (
-                    <li key={x} className="flex gap-2">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                      {x}
+                    <li key={x} className="flex items-start gap-2">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                      <span>{x}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5"><Price price={p.price} original={p.original_price} /></div>
+                <div className="mt-5 border-t border-rule pt-4">
+                  <Price price={p.price} original={p.original_price} />
+                </div>
                 {isPending ? (
-                  <span className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-ink bg-white/80 px-4 py-2 text-center text-sm font-medium text-ink">
+                  <span className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-amberEdge bg-amberSoft px-4 py-2 text-center text-sm font-semibold text-amber">
                     Menunggu konfirmasi admin
                   </span>
                 ) : (
-                  <button className="btn mt-4" onClick={() => pilihPaket(p)}>Beli paket</button>
+                  <button type="button" className="btn mt-4 w-full" onClick={() => pilihPaket(p)}>Beli paket</button>
                 )}
               </div>
             </article>
@@ -183,24 +181,32 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
       </div>
 
       {buyer && pick && (
-        <form id="cara-bayar" onSubmit={kirimBukti} className="mt-6 scroll-mt-6 rounded-3xl bg-frame p-5 text-white sm:p-6">
-          <h3 className="text-xl font-medium">Pembayaran paket {pick.title}</h3>
-          <div className="mt-4 grid gap-6 lg:grid-cols-[220px_1fr]">
+        <form id="cara-bayar" onSubmit={kirimBukti} className="mt-7 scroll-mt-6 rounded-2xl border border-frame bg-frame p-5 text-white shadow-[0_18px_40px_-18px_rgba(23,32,51,0.35)] sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
             <div>
-              <img src="/qris.png" alt="QRIS pembayaran" width={220} height={220} className="aspect-square w-full max-w-[220px] rounded-2xl bg-white object-contain p-2" />
-              <p className="mt-2 text-sm text-white/80">Total bayar: <strong className="text-sun">{rupiah(pick.price)}</strong></p>
+              <p className="text-xs font-medium text-slate-300">Konfirmasi pembayaran QRIS</p>
+              <h3 className="font-serif text-2xl font-medium text-white">{pick.title}</h3>
             </div>
+            <p className="tnum rounded-lg bg-white/10 px-3 py-1.5 text-base font-bold text-amberSoft">{rupiah(pick.price)}</p>
+          </div>
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-[220px_1fr]">
+            <div>
+              <img src="/qris.png" alt="QRIS pembayaran" width={220} height={220} className="aspect-square w-full max-w-[220px] rounded-xl bg-white object-contain p-2" />
+              <p className="mt-2 text-xs text-slate-300">Scan kode QRIS di atas dengan aplikasi bank atau e-wallet.</p>
+            </div>
+
             <div className="space-y-4">
-              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-white/85">
-                <li>Scan QRIS di samping dan bayar tepat <strong>{rupiah(pick.price)}</strong>.</li>
-                <li>Unggah screenshot atau foto bukti pembayaran QRIS di bawah ini.</li>
-                <li>Admin otomatis menerima notifikasi email dan segera mengaktifkan paket di akunmu.</li>
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-200">
+                <li>Bayar tepat <strong className="tnum text-white">{rupiah(pick.price)}</strong> lewat QRIS.</li>
+                <li>Unggah foto atau screenshot bukti transfer di bawah ini.</li>
+                <li>Admin otomatis mendapat notifikasi email dan segera mengaktifkan paket di akunmu.</li>
               </ol>
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white" htmlFor="bukti-bayar">Bukti pembayaran (wajib)</label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label htmlFor="bukti-bayar" className="btn-o cursor-pointer !border-white/50 !bg-white/10 !text-white hover:!bg-white/20">
+                  <label htmlFor="bukti-bayar" className="btn-o cursor-pointer !border-white/40 !bg-white/10 !text-white hover:!bg-white/20">
                     {file ? 'Ganti gambar bukti' : 'Pilih gambar bukti'}
                   </label>
                   <input
@@ -210,10 +216,10 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
                     className="sr-only"
                     onChange={(e) => setFile(e.target.files?.[0] || null)}
                   />
-                  {file && <span className="max-w-xs truncate text-xs text-white/80">{file.name}</span>}
+                  {file && <span className="max-w-xs truncate text-xs text-slate-300">{file.name}</span>}
                 </div>
                 {preview && (
-                  <img src={preview} alt="Pratinjau bukti bayar" width={320} height={208} className="mt-3 h-auto max-h-52 w-auto rounded-2xl border border-white/30 bg-white object-contain" />
+                  <img src={preview} alt="Pratinjau bukti bayar" width={320} height={208} className="mt-3 h-auto max-h-52 w-auto rounded-xl border border-white/25 bg-white object-contain" />
                 )}
               </div>
 
@@ -230,14 +236,14 @@ export default function PaketSection({ owned = [], buyer = null, orders = [], in
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" className="btn" disabled={submitting}>
+                <button type="submit" className="btn !border-white !bg-white !text-ink hover:!bg-paper" disabled={submitting}>
                   {submitting ? 'Mengirim bukti…' : 'Kirim bukti pembayaran'}
                 </button>
-                <button type="button" className="btn-o !border-white/50 !text-white hover:!bg-white/10" disabled={submitting} onClick={() => setPick(null)}>
+                <button type="button" className="btn-o !border-white/40 !bg-transparent !text-white hover:!bg-white/10" disabled={submitting} onClick={() => setPick(null)}>
                   Tutup
                 </button>
                 {waUrl && (
-                  <a href={waUrl} target="_blank" rel="noreferrer" className="text-xs text-white/75 underline underline-offset-4 hover:text-white">
+                  <a href={waUrl} target="_blank" rel="noreferrer" className="text-xs text-slate-300 underline underline-offset-4 hover:text-white">
                     Butuh bantuan? Chat WhatsApp admin
                   </a>
                 )}

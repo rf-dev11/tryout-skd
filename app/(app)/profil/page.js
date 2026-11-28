@@ -9,7 +9,6 @@ import InstansiPicker from '@/components/InstansiPicker';
 
 const BLANK_PW = { lama: '', baru: '', ulang: '' };
 
-// Pesan galat Supabase Auth diterjemahkan supaya jelas bagi peserta.
 const pesanPw = (m = '') => {
   if (/different from the old/i.test(m)) return 'Password baru harus berbeda dari password lama.';
   if (/at least/i.test(m)) return 'Password baru minimal 6 karakter.';
@@ -40,7 +39,7 @@ export default function Profil() {
     return (
       <div className="space-y-4" aria-busy="true">
         <Sk className="h-9 w-32" />
-        <Sk className="h-80 max-w-lg !rounded-3xl" />
+        <Sk className="h-80 max-w-lg !rounded-2xl" />
       </div>
     );
   }
@@ -51,7 +50,7 @@ export default function Profil() {
     setBusy(true);
     try {
       await api('/api/profil', { method: 'PATCH', body: f });
-      loadMe({ force: true }).catch(() => {}); // nama di header ikut diperbarui
+      loadMe({ force: true }).catch(() => {});
       toast('Profil berhasil disimpan.', 'success');
     } catch (err) {
       toast(err.message, 'error');
@@ -70,7 +69,6 @@ export default function Profil() {
     try {
       const { data } = await supabase.auth.getSession();
       const email = data.session?.user?.email || me.profile.email;
-      // Cek password lama dulu, supaya orang lain yang memegang perangkat ini tidak bisa mengganti password.
       const { error: e1 } = await supabase.auth.signInWithPassword({ email, password: pw.lama });
       if (e1) throw new Error('Password lama salah.');
       const { error: e2 } = await supabase.auth.updateUser({ password: pw.baru });
@@ -87,34 +85,34 @@ export default function Profil() {
 
   return (
     <>
-      <h1 className="text-3xl font-medium tracking-tight">Profil</h1>
+      <h1 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">Profil</h1>
       <div className={`mt-5 grid items-start gap-5 ${showPasswordCard ? 'lg:grid-cols-2' : 'max-w-xl'}`}>
         <form onSubmit={save} className="card space-y-4">
-          <h2 className="text-xl font-medium">Data diri</h2>
+          <h2 className="font-serif text-xl font-medium text-ink">Data diri</h2>
           <div>
-            <label className="label">Email login</label>
-            <input className="input !bg-ink/5" disabled value={me.profile.email || ''} />
-            {!showPasswordCard && <p className="mt-1 text-xs text-ink/75">Akun ini masuk menggunakan Google.</p>}
+            <label className="label" htmlFor="profil-email">Email login</label>
+            <input id="profil-email" className="input !bg-subtle" disabled value={me.profile.email || ''} />
+            {!showPasswordCard && <p className="mt-1 text-xs text-muted">Akun ini masuk menggunakan Google.</p>}
           </div>
           <div>
-            <label className="label">Nama lengkap</label>
-            <input className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
+            <label className="label" htmlFor="profil-nama">Nama lengkap</label>
+            <input id="profil-nama" className="input" required value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} />
           </div>
           <div>
-            <label className="label">Instansi tujuan</label>
+            <label className="label" htmlFor="instansi">Instansi tujuan</label>
             <InstansiPicker id="instansi" value={f.instansi_id} options={instansi} onChange={(v) => setF({ ...f, instansi_id: v })} emptyLabel="Belum dipilih" />
-            <p className="mt-1 text-xs text-ink/75">Dipakai untuk ranking per instansi. Instansi yang belum ada bisa diminta ke admin.</p>
+            <p className="mt-1 text-xs text-muted">Dipakai untuk ranking per instansi. Instansi yang belum ada bisa diminta ke admin.</p>
           </div>
           <div>
-            <label className="label">Jabatan atau formasi tujuan (opsional)</label>
-            <input className="input" value={f.jabatan_tujuan} onChange={(e) => setF({ ...f, jabatan_tujuan: e.target.value })} />
+            <label className="label" htmlFor="profil-jabatan">Jabatan atau formasi tujuan (opsional)</label>
+            <input id="profil-jabatan" className="input" value={f.jabatan_tujuan} onChange={(e) => setF({ ...f, jabatan_tujuan: e.target.value })} />
           </div>
           <button className="btn" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan profil'}</button>
         </form>
 
         {showPasswordCard && (
           <form onSubmit={gantiPw} className="card space-y-4">
-            <h2 className="text-xl font-medium">Ganti password</h2>
+            <h2 className="font-serif text-xl font-medium text-ink">Ganti password</h2>
             <div>
               <label className="label" htmlFor="pw-lama">Password lama</label>
               <input id="pw-lama" className="input" type={show ? 'text' : 'password'} autoComplete="current-password" required value={pw.lama} onChange={(e) => setPw({ ...pw, lama: e.target.value })} />
@@ -127,8 +125,8 @@ export default function Profil() {
               <label className="label" htmlFor="pw-ulang">Ulangi password baru</label>
               <input id="pw-ulang" className="input" type={show ? 'text' : 'password'} autoComplete="new-password" required minLength={6} value={pw.ulang} onChange={(e) => setPw({ ...pw, ulang: e.target.value })} />
             </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="h-4 w-4 accent-flame" checked={show} onChange={(e) => setShow(e.target.checked)} />
+            <label className="flex min-h-10 items-center gap-2 text-sm text-ink">
+              <input type="checkbox" className="h-4 w-4 accent-cobalt" checked={show} onChange={(e) => setShow(e.target.checked)} />
               Tampilkan password
             </label>
             <button className="btn" disabled={busyPw}>{busyPw ? 'Memeriksa…' : 'Ganti password'}</button>
